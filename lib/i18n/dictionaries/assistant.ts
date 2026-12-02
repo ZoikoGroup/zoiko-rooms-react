@@ -136,7 +136,8 @@ const extraAssistantDictionary: LanguageDictionaries = {
     "How long can I stay in a room?": "Wie lange kann ich in einem Zimmer bleiben?",
     "How is my personal data protected?": "Wie werden meine persönlichen Daten geschützt?",
     "How does Zoiko Rooms protect me from scams?": "Wie schützt Zoiko Rooms mich vor Betrug?",
-    "Language changed. Earlier messages stay in the language they were written in; new replies follow the language you chose.": "Sprache geändert. Frühere Nachrichten bleiben in der Sprache, in der sie geschrieben wurden; neue Antworten folgen der gewählten Sprache.",
+    "Translating earlier messages…": "Frühere Nachrichten werden übersetzt…",
+    "Couldn't translate earlier messages; they are shown in their original language.": "Frühere Nachrichten konnten nicht übersetzt werden; sie werden in der Originalsprache angezeigt.",
   },
   FR: {
     "View my action center": "Voir mon centre d'actions",
@@ -161,7 +162,8 @@ const extraAssistantDictionary: LanguageDictionaries = {
     "How long can I stay in a room?": "Combien de temps puis-je rester dans une chambre ?",
     "How is my personal data protected?": "Comment mes données personnelles sont-elles protégées ?",
     "How does Zoiko Rooms protect me from scams?": "Comment Zoiko Rooms me protège-t-il des arnaques ?",
-    "Language changed. Earlier messages stay in the language they were written in; new replies follow the language you chose.": "Langue modifiée. Les messages précédents restent dans la langue dans laquelle ils ont été écrits ; les nouvelles réponses suivent la langue choisie.",
+    "Translating earlier messages…": "Traduction des messages précédents…",
+    "Couldn't translate earlier messages; they are shown in their original language.": "Impossible de traduire les messages précédents ; ils sont affichés dans leur langue d'origine.",
   },
   ES: {
     "View my action center": "Ver mi centro de acciones",
@@ -186,7 +188,8 @@ const extraAssistantDictionary: LanguageDictionaries = {
     "How long can I stay in a room?": "¿Cuánto tiempo puedo quedarme en una habitación?",
     "How is my personal data protected?": "¿Cómo se protegen mis datos personales?",
     "How does Zoiko Rooms protect me from scams?": "¿Cómo me protege Zoiko Rooms de las estafas?",
-    "Language changed. Earlier messages stay in the language they were written in; new replies follow the language you chose.": "Idioma cambiado. Los mensajes anteriores permanecen en el idioma en que se escribieron; las nuevas respuestas seguirán el idioma elegido.",
+    "Translating earlier messages…": "Traduciendo los mensajes anteriores…",
+    "Couldn't translate earlier messages; they are shown in their original language.": "No se pudieron traducir los mensajes anteriores; se muestran en su idioma original.",
   },
   PT: {
     "View my action center": "Ver o meu centro de ações",
@@ -211,7 +214,8 @@ const extraAssistantDictionary: LanguageDictionaries = {
     "How long can I stay in a room?": "Quanto tempo posso ficar num quarto?",
     "How is my personal data protected?": "Como são protegidos os meus dados pessoais?",
     "How does Zoiko Rooms protect me from scams?": "Como me protege a Zoiko Rooms de burlas?",
-    "Language changed. Earlier messages stay in the language they were written in; new replies follow the language you chose.": "Idioma alterado. As mensagens anteriores mantêm o idioma em que foram escritas; as novas respostas seguem o idioma escolhido.",
+    "Translating earlier messages…": "A traduzir as mensagens anteriores…",
+    "Couldn't translate earlier messages; they are shown in their original language.": "Não foi possível traduzir as mensagens anteriores; são mostradas no idioma original.",
   },
 };
 

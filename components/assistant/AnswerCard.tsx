@@ -56,7 +56,8 @@ function useReveal(messageId: string, content: string, onTick: () => void) {
     return () => window.clearInterval(id);
   }, [animate, total]);
 
-  const done = count >= total;
+  // A reply that is not animating is always fully shown (its text can change, e.g. when translated).
+  const done = !animate || count >= total;
   useEffect(() => {
     if (done) freshMessageIds.delete(messageId);
   }, [done, messageId]);

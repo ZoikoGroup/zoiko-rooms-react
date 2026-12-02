@@ -103,14 +103,14 @@ describe("BUG-016: greeting reply is in the selected language", () => {
 /* ---------- BUG-015 + BUG-012 (floating widget) ---------- */
 
 function Probe() {
-  const { messages, history, newConversation, language, setLanguage, sendMessage } = useChatContext();
+  const { messages, history, newConversation, language, setLanguage, sendMessage, translating, translateFailed } = useChatContext();
   return (
     <div>
       <span data-testid="count">{messages.length}</span>
       <span data-testid="history">{history.length}</span>
       <span data-testid="lang">{language}</span>
-      <span data-testid="notes">{messages.filter((m) => m.id.startsWith("sys_lang_")).length}</span>
-      <span data-testid="last">{messages[messages.length - 1]?.content ?? ""}</span>
+      <span data-testid="translating">{String(translating)}</span>
+      <span data-testid="failed">{String(translateFailed)}</span>
       <button onClick={() => newConversation()}>new</button>
       <button onClick={() => sendMessage("How do payments work?")}>send</button>
       {(["EN", "DE", "FR", "ES", "PT"] as const).map((c) => (
@@ -135,6 +135,28 @@ function mount() {
 
 const text = (id: string) => screen.getByTestId(id).textContent;
 
+type FetchCall = [string, { body: string }];
+const fetchMock = vi.fn();
+const messageCalls = () => (fetchMock.mock.calls as FetchCall[]).filter((c) => c[0].includes("/messages"));
+const translateCalls = () => (fetchMock.mock.calls as FetchCall[]).filter((c) => c[0].includes("/translate"));
+
+function installFetch(translate: (texts: string[], lang: string) => string[] | Error = (t, l) => t.map((x) => `[${l}] ${x.replace(/^\[[A-Z]{2}\] /, "")}`)) {
+  fetchMock.mockReset();
+  fetchMock.mockImplementation(async (url: string, init: { body: string }) => {
+    if (url.includes("/translate")) {
+      const { texts, language } = JSON.parse(init.body);
+      const out = translate(texts, language);
+      if (out instanceof Error) return { ok: false, status: 502, json: async () => ({ ok: false }) };
+      return { ok: true, status: 200, json: async () => ({ ok: true, texts: out }) };
+    }
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({ answer: "Fake answer.", citations: [], suggestions: ["How do I list a room?"] }),
+    };
+  });
+}
+
 describe("widget: language switch + new chat", () => {
   beforeEach(() => {
     localStorage.clear();
@@ -144,70 +166,146 @@ describe("widget: language switch + new chat", () => {
     });
     Element.prototype.scrollIntoView = vi.fn();
     Element.prototype.scrollTo = vi.fn() as never;
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue({
-        ok: true,
-        status: 200,
-        json: async () => ({ answer: "Fake answer.", citations: [], suggestions: ["How do I list a room?"] }),
-      })
-    );
+    installFetch();
+    vi.stubGlobal("fetch", fetchMock);
   });
 
   async function ask() {
-    const before = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.length;
+    const before = messageCalls().length;
     fireEvent.click(screen.getByText("send"));
-    await waitFor(() => expect((fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.length).toBe(before + 1));
-    await waitFor(() => expect(screen.getAllByText("Fake answer.").length).toBeGreaterThan(0));
+    await waitFor(() => expect(messageCalls().length).toBe(before + 1));
+    await waitFor(() => expect(screen.getAllByText(/Fake answer\./).length).toBeGreaterThan(0));
     await act(async () => {});
   }
 
-  it("BUG-015: switching language mid-chat adds a translated note, history untouched", async () => {
+  it("BUG-015: previous messages are translated when the language changes", async () => {
     mount();
     await ask();
-    const before = Number(text("count"));
     fireEvent.click(screen.getByText("lang-FR"));
-    expect(text("lang")).toBe("FR");
-    expect(Number(text("count"))).toBe(before + 1);
-    expect(text("last")).toMatch(/Français/);
-    expect(text("last")).toMatch(/Langue modifiée/);
-    expect(screen.getByText("Fake answer.")).toBeTruthy();
-    expect(screen.getAllByText("How do payments work?").length).toBeGreaterThan(0);
+    expect(await screen.findByText("[FR] Fake answer.")).toBeTruthy();
+    expect(screen.getByText("[FR] How do payments work?")).toBeTruthy();
+    expect(screen.queryByText("Fake answer.")).toBeNull();
+    expect(translateCalls()).toHaveLength(1);
+    expect(JSON.parse(translateCalls()[0][1].body)).toMatchObject({ language: "FR", texts: ["How do payments work?", "Fake answer."] });
   });
 
-  it("BUG-015: each language produces its own note; back to English too", async () => {
-    mount();
-    await ask();
-    for (const [code, re] of [
-      ["DE", /Sprache geändert/],
-      ["ES", /Idioma cambiado/],
-      ["PT", /Idioma alterado/],
-      ["EN", /Language changed/],
-    ] as const) {
+  for (const code of ["DE", "ES", "PT"] as const) {
+    it(`BUG-015: previous messages are translated to ${code}`, async () => {
+      mount();
+      await ask();
       fireEvent.click(screen.getByText(`lang-${code}`));
-      expect(text("last")).toMatch(re);
+      expect(await screen.findByText(`[${code}] Fake answer.`)).toBeTruthy();
+      expect(screen.getByText(`[${code}] How do payments work?`)).toBeTruthy();
+    });
+  }
+
+  it("BUG-015: switching back shows the original text with no new translation call", async () => {
+    mount();
+    await ask();
+    fireEvent.click(screen.getByText("lang-FR"));
+    await screen.findByText("[FR] Fake answer.");
+    fireEvent.click(screen.getByText("lang-EN"));
+    expect(await screen.findByText("Fake answer.")).toBeTruthy();
+    expect(screen.getByText("How do payments work?")).toBeTruthy();
+    fireEvent.click(screen.getByText("lang-FR"));
+    expect(await screen.findByText("[FR] Fake answer.")).toBeTruthy();
+    expect(translateCalls()).toHaveLength(1);
+  });
+
+  it("BUG-015: DE -> FR -> ES translates the whole thread each time", async () => {
+    mount();
+    await ask();
+    for (const code of ["DE", "FR", "ES"] as const) {
+      fireEvent.click(screen.getByText(`lang-${code}`));
+      expect(await screen.findByText(`[${code}] Fake answer.`)).toBeTruthy();
+      expect(screen.getByText(`[${code}] How do payments work?`)).toBeTruthy();
     }
-    expect(text("notes")).toBe("4");
   });
 
-  it("BUG-015: no note on an empty chat, nor when re-selecting the same language", async () => {
+  it("BUG-015: no translation request for an empty chat or when re-selecting the same language", async () => {
     mount();
     fireEvent.click(screen.getByText("lang-FR"));
-    expect(text("notes")).toBe("0");
+    await act(async () => {});
+    expect(translateCalls()).toHaveLength(0);
     await ask();
     fireEvent.click(screen.getByText("lang-FR"));
-    expect(text("notes")).toBe("0");
+    await act(async () => {});
+    expect(translateCalls()).toHaveLength(0);
   });
 
-  it("BUG-015: the next reply is requested in the newly chosen language", async () => {
+  it("BUG-015: messages sent in the new language are not re-translated; returning to EN translates them", async () => {
     mount();
     await ask();
     fireEvent.click(screen.getByText("lang-FR"));
+    await screen.findByText("[FR] Fake answer.");
     await ask();
-    const bodies = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.map((c) => JSON.parse(c[1].body));
+    expect(translateCalls()).toHaveLength(1);
+    const bodies = messageCalls().map((c) => JSON.parse(c[1].body));
     expect(bodies[0].language).toBe("EN");
     expect(bodies[1].language).toBe("FR");
     expect(bodies[1].history.every((h: { role: string }) => h.role !== "system")).toBe(true);
+    fireEvent.click(screen.getByText("lang-EN"));
+    await waitFor(() => expect(translateCalls()).toHaveLength(2));
+    expect(JSON.parse(translateCalls()[1][1].body).language).toBe("EN");
+  });
+
+  it("BUG-015: a quick question clicked in German shows in German (not English) in the thread", async () => {
+    mount();
+    fireEvent.click(screen.getByText("lang-DE"));
+    fireEvent.click(screen.getByText("Wie funktioniert die Verifizierung?"));
+    await waitFor(() => expect(messageCalls()).toHaveLength(1));
+    expect(JSON.parse(messageCalls()[0][1].body)).toMatchObject({ message: "How does verification work?", language: "DE" });
+    expect(await screen.findByText("Wie funktioniert die Verifizierung?")).toBeTruthy();
+    expect(screen.queryByText("How does verification work?")).toBeNull();
+    expect(translateCalls()).toHaveLength(0);
+    // back to English shows the English question
+    fireEvent.click(screen.getByText("lang-EN"));
+    expect(await screen.findByText("How does verification work?")).toBeTruthy();
+  });
+
+  it("BUG-015: the translating notice never gets stuck when a message arrives mid-translation", async () => {
+    mount();
+    await ask();
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const base = fetchMock.getMockImplementation()!;
+    fetchMock.mockImplementation(async (url: string, init: { body: string }) => {
+      if (url.includes("/translate")) await gate;
+      return base(url, init);
+    });
+    fireEvent.click(screen.getByText("lang-DE"));
+    await waitFor(() => expect(text("translating")).toBe("true"));
+    await ask(); // new message while the first translation is still running
+    release();
+    await waitFor(() => expect(text("translating")).toBe("false"));
+    expect(screen.queryByText(/Frühere Nachrichten werden übersetzt/)).toBeNull();
+  });
+
+  it("BUG-015: a failed translation keeps the original text and shows a notice", async () => {
+    installFetch(() => new Error("down"));
+    mount();
+    await ask();
+    fireEvent.click(screen.getByText("lang-FR"));
+    await waitFor(() => expect(text("failed")).toBe("true"));
+    expect(screen.getByText("Fake answer.")).toBeTruthy();
+    expect(screen.getByText(/Impossible de traduire les messages précédents/)).toBeTruthy();
+  });
+
+  it("BUG-015: a translating notice shows while the request is in flight", async () => {
+    mount();
+    await ask();
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const base = fetchMock.getMockImplementation()!;
+    fetchMock.mockImplementation(async (url: string, init: { body: string }) => {
+      if (url.includes("/translate")) await gate;
+      return base(url, init);
+    });
+    fireEvent.click(screen.getByText("lang-DE"));
+    expect(await screen.findByText(/Frühere Nachrichten werden übersetzt/)).toBeTruthy();
+    release();
+    expect(await screen.findByText("[DE] Fake answer.")).toBeTruthy();
+    await waitFor(() => expect(screen.queryByText(/Frühere Nachrichten werden übersetzt/)).toBeNull());
   });
 
   it("BUG-016: home questions and suggestion buttons follow the language switch both ways", async () => {
@@ -231,8 +329,8 @@ describe("widget: language switch + new chat", () => {
     mount();
     fireEvent.click(screen.getByText("lang-FR"));
     fireEvent.click(screen.getByText("Comment fonctionne la vérification ?"));
-    await waitFor(() => expect(fetch).toHaveBeenCalled());
-    const body = JSON.parse((fetch as unknown as ReturnType<typeof vi.fn>).mock.calls[0][1].body);
+    await waitFor(() => expect(messageCalls()).toHaveLength(1));
+    const body = JSON.parse(messageCalls()[0][1].body);
     expect(body.message).toBe("How does verification work?");
     expect(body.language).toBe("FR");
   });

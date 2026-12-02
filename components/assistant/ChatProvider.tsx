@@ -21,6 +21,10 @@ export interface ChatMessage {
   deep_links?: Array<{ label: string; path: string }>;
   handoff?: { id: string; message: string };
   created_at: string;
+  /** Language the text was written in (the assistant's language at the time). */
+  lang?: LanguageCode;
+  /** Translations of `content`, filled in when the language is switched. */
+  translations?: Partial<Record<LanguageCode, string>>;
 }
 
 export interface ArchivedSession {
@@ -57,7 +61,8 @@ interface ChatContextValue extends ChatState {
   toggleChat: () => void;
   openChat: () => void;
   closeChat: () => void;
-  sendMessage: (content: string) => Promise<void>;
+  /** `source` is for text that is not in the assistant's current language (quick questions are English). */
+  sendMessage: (content: string, source?: { lang: LanguageCode; display?: string }) => Promise<void>;
   clearMessages: () => void;
   stopGenerating: () => void;
   newConversation: () => void;
@@ -68,6 +73,11 @@ interface ChatContextValue extends ChatState {
   openContact: () => void;
   cancelContact: () => void;
   language: LanguageCode;
+  /** True while earlier messages are being translated after a language switch. */
+  translating: boolean;
+  translateFailed: boolean;
+  /** Text of a message in the assistant's current language (the original until translated). */
+  displayText: (message: ChatMessage) => string;
   setLanguage: (code: LanguageCode) => void;
   /** Translate a chat UI string into the assistant's language. */
   t: (text: string) => string;
@@ -214,16 +224,7 @@ function titleFromMessages(messages: ChatMessage[]): string {
 
 const CHAT_LANGUAGE_KEY = "zoiko-chat-language";
 const CHAT_LANGUAGES = ["EN", "DE", "FR", "ES", "PT"] as const;
-const LANGUAGE_LABELS: Record<LanguageCode, string> = {
-  EN: "English",
-  DE: "Deutsch",
-  FR: "Français",
-  ES: "Español",
-  PT: "Português",
-};
-/** English key; translated in the assistant dictionary. */
-const LANGUAGE_CHANGED_NOTE =
-  "Language changed. Earlier messages stay in the language they were written in; new replies follow the language you chose.";
+const TRANSLATE_ENDPOINT = "/api/public/assistant/translate";
 
 export function ChatProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<LanguageCode>("EN");
@@ -240,6 +241,10 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const mountedRef = useRef(false);
   const generationRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
+  const [translating, setTranslating] = useState(false);
+  const [translateFailed, setTranslateFailed] = useState(false);
+  const inflightRef = useRef(new Set<string>());
+  const failedRef = useRef(new Set<string>());
 
   useEffect(() => {
     mountedRef.current = true;
@@ -302,33 +307,67 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     setMessages(next);
   }, []);
 
-  const setLanguage = useCallback(
-    (code: LanguageCode) => {
-      if (code === language) return;
-      setLanguageState(code);
-      try {
-        window.localStorage.setItem(CHAT_LANGUAGE_KEY, code);
-      } catch {
-        // ignore
-      }
-      // Earlier messages keep the language they were written in. Say so in the
-      // thread so the switch point is obvious instead of looking like a bug.
-      if (messagesRef.current.some((m) => m.role !== "system")) {
-        const dict = code === "EN" ? null : translations[code];
-        const note = dict?.[LANGUAGE_CHANGED_NOTE] ?? LANGUAGE_CHANGED_NOTE;
-        commitMessages((prev) => [
-          ...prev,
-          {
-            id: `sys_lang_${Date.now()}`,
-            role: "system",
-            content: `**${LANGUAGE_LABELS[code]}** — ${note}`,
-            created_at: new Date().toISOString(),
-          },
-        ]);
-      }
-    },
-    [language, commitMessages],
+  const setLanguage = useCallback((code: LanguageCode) => {
+    setLanguageState(code);
+    try {
+      window.localStorage.setItem(CHAT_LANGUAGE_KEY, code);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  /** Text of a message in the current language (the original until translated). */
+  const displayText = useCallback(
+    (message: ChatMessage) => (message.lang === language ? message.content : message.translations?.[language] ?? message.content),
+    [language],
   );
+
+  // After a language switch, translate every earlier message that is not yet available in
+  // the new language, so the whole thread follows the chosen language.
+  useEffect(() => {
+    const pending = messages.filter((m) => {
+      if (m.role === "system" || !m.content.trim() || m.lang === language || m.translations?.[language]) return false;
+      const key = `${m.id}:${language}`;
+      return !inflightRef.current.has(key) && !failedRef.current.has(key);
+    });
+    if (pending.length === 0) return;
+    pending.forEach((m) => inflightRef.current.add(`${m.id}:${language}`));
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- status flags for the translation request started below
+    setTranslating(true);
+    setTranslateFailed(false);
+    let alive = true;
+    const target = language;
+    (async () => {
+      for (let i = 0; i < pending.length; i += 40) {
+        const batch = pending.slice(i, i + 40);
+        try {
+          const res = await fetch(TRANSLATE_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ texts: batch.map((m) => m.content), language: target, sessionId: _sessionId ?? undefined }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok || !Array.isArray(data.texts) || data.texts.length !== batch.length) {
+            throw new Error("translate failed");
+          }
+          const byId = new Map(batch.map((m, index) => [m.id, String(data.texts[index])]));
+          commitMessages((prev) =>
+            prev.map((m) => (byId.has(m.id) ? { ...m, translations: { ...m.translations, [target]: byId.get(m.id)! } } : m)),
+          );
+        } catch {
+          batch.forEach((m) => failedRef.current.add(`${m.id}:${target}`));
+          setTranslateFailed(true);
+        } finally {
+          batch.forEach((m) => inflightRef.current.delete(`${m.id}:${target}`));
+        }
+      }
+      // Clear whenever nothing is left in flight, even if a newer run of this effect took over.
+      if (inflightRef.current.size === 0) setTranslating(false);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [messages, language, commitMessages]);
 
   const finalizeCurrent = useCallback(() => {
     const currentId = activeSessionRef.current || _sessionId;
@@ -537,11 +576,13 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     [commitMessages]
   );
 
-  const sendMessage = useCallback(async (content: string) => {
+  const sendMessage = useCallback(async (content: string, source?: { lang: LanguageCode; display?: string }) => {
     const userMessage: ChatMessage = {
       id: `usr_${Date.now()}`,
       role: "user",
       content,
+      lang: source?.lang ?? language,
+      translations: source?.display && source.display !== content ? { [language]: source.display } : undefined,
       created_at: new Date().toISOString(),
     };
 
@@ -637,6 +678,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
                 message: String((data.handoff as { message?: unknown }).message ?? ""),
               }
             : undefined,
+        lang: language,
         created_at: new Date().toISOString(),
       };
 
@@ -664,6 +706,9 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         history,
         contact,
         language,
+        translating,
+        translateFailed,
+        displayText,
         setLanguage,
         t,
         toggleChat,
