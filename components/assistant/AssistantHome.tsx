@@ -42,7 +42,16 @@ function HeroIllustration() {
 
 /** Home screen shown before the first message (designer mockup): greeting hero,
  *  topic cards and popular questions. Bleeds to the panel edges. */
-export function AssistantHome({ onAsk, disabled = false }: { onAsk: (text: string) => void; disabled?: boolean }) {
+export function AssistantHome({
+  onAsk,
+  disabled = false,
+  t = (text: string) => text,
+}: {
+  onAsk: (text: string) => void;
+  disabled?: boolean;
+  /** Translates a popular question for display (the English text is what gets sent). */
+  t?: (text: string) => string;
+}) {
   const [showAll, setShowAll] = useState(false);
   const questions = showAll ? POPULAR_QUESTIONS : POPULAR_QUESTIONS.slice(0, POPULAR_QUESTIONS_SHOWN);
   const hasMore = POPULAR_QUESTIONS.length > POPULAR_QUESTIONS_SHOWN;
@@ -163,7 +172,7 @@ export function AssistantHome({ onAsk, disabled = false }: { onAsk: (text: strin
                 style={{ borderColor: "var(--color-home-question-border)", color: "var(--color-home-text)", outlineColor: "var(--color-focus-ring)" }}
               >
                 <Icon aria-hidden="true" className="h-[18px] w-[18px] shrink-0" style={{ color: "var(--color-brand-red)" }} strokeWidth={2.2} />
-                <span className="min-w-0 flex-1">{question}</span>
+                <span className="min-w-0 flex-1">{t(question)}</span>
                 <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0" style={{ color: "var(--color-home-title)" }} />
               </button>
             ))}

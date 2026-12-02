@@ -163,25 +163,14 @@ export function ChatWidget() {
     [principalId, role]
   );
 
-  const newChat = useCallback(async () => {
+  // A new chat is only a blank screen. The conversation is created on the server
+  // when the first message is sent, so opening the page or pressing "New chat"
+  // never leaves empty conversations behind.
+  const newChat = useCallback(() => {
     setError(null);
     setActiveId(null);
     setMessages([]);
     setRunningTools([]);
-    try {
-      const conv = await createConversation(user);
-      setActiveId(conv.id);
-      await loadConversations();
-    } catch {
-      setError("Could not start a new chat.");
-    }
-  }, [principalId, role, loadConversations]);
-
-  useEffect(() => {
-    if (activeId === null && messages.length === 0 && window !== undefined) {
-      newChat();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleDelete = useCallback(
@@ -200,11 +189,6 @@ export function ChatWidget() {
     async (text: string) => {
       const trimmed = text.trim();
       if (!trimmed || isStreaming) return;
-      if (!activeId) {
-        setError("Start a new chat first.");
-        return;
-      }
-
       setError(null);
       setRunningTools([]);
       setRetryMessageId(null);
@@ -221,8 +205,14 @@ export function ChatWidget() {
       sendAbortRef.current = controller;
 
       try {
+        let conversationId = activeId;
+        if (!conversationId) {
+          const conv = await createConversation(user);
+          conversationId = conv.id;
+          setActiveId(conv.id);
+        }
         await streamMessage(
-          activeId,
+          conversationId,
           trimmed,
           user,
           {
@@ -540,7 +530,7 @@ export function ChatWidget() {
               />
               <button
                 onClick={handleSend}
-                disabled={!input.trim() || !activeId}
+                disabled={!input.trim()}
                 aria-label="Send message"
                 className="flex h-[42px] w-[42px] items-center justify-center rounded-xl bg-brand-navy text-white transition-colors hover:bg-brand-navy/90 disabled:opacity-40 disabled:cursor-not-allowed"
               >

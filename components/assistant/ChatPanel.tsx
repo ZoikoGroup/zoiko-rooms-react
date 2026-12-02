@@ -21,7 +21,7 @@ function TypingDots() {
 }
 
 export function ChatPanel() {
-  const { messages, isLoading, error, sendMessage, contact, stopGenerating } = useChatContext();
+  const { messages, isLoading, error, sendMessage, contact, stopGenerating, t, displayText, translating, translateFailed } = useChatContext();
   const [input, setInput] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -56,6 +56,9 @@ export function ChatPanel() {
         setVoiceNotice(null);
     }
   }, [voice.status]);
+
+  // Quick questions are written in English: remember that, and show them in the chosen language.
+  const askQuickQuestion = (question: string) => sendMessage(question, { lang: "EN", display: t(question) });
 
   const toggleMic = () => {
     setVoiceNotice(null);
@@ -96,7 +99,7 @@ export function ChatPanel() {
     <div className="flex flex-1 flex-col overflow-hidden">
       <div ref={messagesEndRef} className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-4">
         {showHome ? (
-          <AssistantHome onAsk={sendMessage} disabled={isLoading} />
+          <AssistantHome onAsk={askQuickQuestion} disabled={isLoading} t={t} />
         ) : (
           messages.map((msg) =>
             msg.role === "user" ? (
@@ -105,15 +108,27 @@ export function ChatPanel() {
                   className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-tr-sm px-4 py-2.5 text-sm leading-relaxed text-white"
                   style={{ backgroundColor: "var(--color-user-bubble-bg)", color: "var(--color-user-bubble-text)" }}
                 >
-                  {msg.content}
+                  {displayText(msg)}
                 </div>
               </div>
             ) : msg.role === "system" ? (
               <SystemMessage key={msg.id} content={msg.content} />
             ) : (
-              <AnswerCard key={msg.id} message={msg} onSuggestionClick={sendMessage} />
+              <AnswerCard key={msg.id} message={{ ...msg, content: displayText(msg) }} onSuggestionClick={askQuickQuestion} />
           )
           )
+        )}
+
+        {(translating || translateFailed) && !showHome && (
+          <p
+            role="status"
+            className="rounded-full px-3 py-1.5 text-center text-[11px]"
+            style={{ backgroundColor: "var(--color-welcome-bg)", color: "var(--color-welcome-text)" }}
+          >
+            {translateFailed
+              ? t("Couldn't translate earlier messages; they are shown in their original language.")
+              : t("Translating earlier messages…")}
+          </p>
         )}
 
         {(isLoading) && (
