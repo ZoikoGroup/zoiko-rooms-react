@@ -21,7 +21,7 @@ function TypingDots() {
 }
 
 export function ChatPanel() {
-  const { messages, isLoading, error, sendMessage, contact, stopGenerating } = useChatContext();
+  const { messages, isLoading, error, sendMessage, contact, stopGenerating, t } = useChatContext();
   const [input, setInput] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -96,7 +96,7 @@ export function ChatPanel() {
     <div className="flex flex-1 flex-col overflow-hidden">
       <div ref={messagesEndRef} className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-4">
         {showHome ? (
-          <AssistantHome onAsk={sendMessage} disabled={isLoading} />
+          <AssistantHome onAsk={sendMessage} disabled={isLoading} t={t} />
         ) : (
           messages.map((msg) =>
             msg.role === "user" ? (

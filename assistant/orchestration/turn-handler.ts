@@ -66,6 +66,19 @@ export interface TurnResult {
   handoff?: { id: string; message: string };
 }
 
+const GREETINGS: Record<string, string> = {
+  en: "Hello! I'm the Zoiko Rooms assistant. I can help you with finding a room, listing a room, payments, compliance, and more. How can I help you today?",
+  de: "Hallo! Ich bin der Zoiko-Rooms-Assistent. Ich helfe Ihnen beim Finden oder Inserieren eines Zimmers, bei Zahlungen, Compliance und mehr. Wie kann ich Ihnen heute helfen?",
+  fr: "Bonjour ! Je suis l'assistant Zoiko Rooms. Je peux vous aider à trouver ou publier une chambre, pour les paiements, la conformité et plus encore. Comment puis-je vous aider aujourd'hui ?",
+  es: "¡Hola! Soy el asistente de Zoiko Rooms. Puedo ayudarte a encontrar o publicar una habitación, con los pagos, el cumplimiento normativo y más. ¿Cómo puedo ayudarte hoy?",
+  pt: "Olá! Sou o assistente da Zoiko Rooms. Posso ajudar a encontrar ou anunciar um quarto, com pagamentos, conformidade e muito mais. Como posso ajudar hoje?",
+};
+
+/** The greeting in the language the user picked (falls back to English). */
+function greetingFor(locale?: string): string {
+  return GREETINGS[(locale ?? "en").split("-")[0].toLowerCase()] ?? GREETINGS.en;
+}
+
 export async function handleTurn(
   request: TurnRequest,
   modelGateway: ModelGateway
@@ -88,7 +101,7 @@ export async function handleTurn(
   }
 
   if (isGreeting(request.user_message)) {
-    const turn = buildAbstentionTurn(request, "Hello! I'm the Zoiko Rooms assistant. I can help you with finding a room, listing a room, payments, compliance, and more. How can I help you today?");
+    const turn = buildAbstentionTurn(request, greetingFor(request.locale));
     turn.response_components.answer_type = "CLARIFICATION";
     turn.message.content_type = "text";
     return turn;

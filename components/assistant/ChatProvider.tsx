@@ -214,6 +214,16 @@ function titleFromMessages(messages: ChatMessage[]): string {
 
 const CHAT_LANGUAGE_KEY = "zoiko-chat-language";
 const CHAT_LANGUAGES = ["EN", "DE", "FR", "ES", "PT"] as const;
+const LANGUAGE_LABELS: Record<LanguageCode, string> = {
+  EN: "English",
+  DE: "Deutsch",
+  FR: "Français",
+  ES: "Español",
+  PT: "Português",
+};
+/** English key; translated in the assistant dictionary. */
+const LANGUAGE_CHANGED_NOTE =
+  "Language changed. Earlier messages stay in the language they were written in; new replies follow the language you chose.";
 
 export function ChatProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<LanguageCode>("EN");
@@ -244,15 +254,6 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time sync from localStorage on mount
         setLanguageState(stored as LanguageCode);
       }
-    } catch {
-      // ignore
-    }
-  }, []);
-
-  const setLanguage = useCallback((code: LanguageCode) => {
-    setLanguageState(code);
-    try {
-      window.localStorage.setItem(CHAT_LANGUAGE_KEY, code);
     } catch {
       // ignore
     }
@@ -301,10 +302,39 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     setMessages(next);
   }, []);
 
+  const setLanguage = useCallback(
+    (code: LanguageCode) => {
+      if (code === language) return;
+      setLanguageState(code);
+      try {
+        window.localStorage.setItem(CHAT_LANGUAGE_KEY, code);
+      } catch {
+        // ignore
+      }
+      // Earlier messages keep the language they were written in. Say so in the
+      // thread so the switch point is obvious instead of looking like a bug.
+      if (messagesRef.current.some((m) => m.role !== "system")) {
+        const dict = code === "EN" ? null : translations[code];
+        const note = dict?.[LANGUAGE_CHANGED_NOTE] ?? LANGUAGE_CHANGED_NOTE;
+        commitMessages((prev) => [
+          ...prev,
+          {
+            id: `sys_lang_${Date.now()}`,
+            role: "system",
+            content: `**${LANGUAGE_LABELS[code]}** — ${note}`,
+            created_at: new Date().toISOString(),
+          },
+        ]);
+      }
+    },
+    [language, commitMessages],
+  );
+
   const finalizeCurrent = useCallback(() => {
     const currentId = activeSessionRef.current || _sessionId;
     const msgs = messagesRef.current;
-    if (!currentId || msgs.length === 0) return;
+    // Only archive chats the user actually took part in (not a bare welcome message).
+    if (!currentId || !msgs.some((m) => m.role === "user")) return;
     setHistory((prev) => {
       const exists = prev.some((s) => s.id === currentId);
       const entry: ArchivedSession = {
@@ -343,6 +373,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   }, [commitMessages]);
 
   const newConversation = useCallback(() => {
+    // finalizeCurrent skips chats with no user message, so an empty chat is never archived.
     finalizeCurrent();
     generationRef.current += 1;
     abortRef.current?.abort();
