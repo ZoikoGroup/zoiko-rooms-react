@@ -5,14 +5,16 @@ import { Button } from "@/components/ui";
 import { useSearchModal } from "@/components/search";
 import { currencyOptions, languageOptions } from "@/lib/nav-data";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import { useCurrency } from "@/lib/currency/CurrencyProvider";
 import { NavPillDropdown } from "./NavPillDropdown";
 
 export function NavActions() {
   const { open } = useSearchModal();
   const { language, setLanguage, t } = useLanguage();
+  const { currency, setCurrency } = useCurrency();
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex shrink-0 items-center gap-2">
       <button
         type="button"
         onClick={open}
@@ -26,7 +28,7 @@ export function NavActions() {
         {t("Sign in")}
       </Button>
 
-      <div className="hidden items-center gap-1 min-[1180px]:flex">
+      <div className="hidden items-center gap-1 xl:flex">
         <NavPillDropdown
           storageKey="zoiko-language"
           ariaLabel="Select language"
@@ -34,7 +36,13 @@ export function NavActions() {
           value={language}
           onSelect={setLanguage}
         />
-        <NavPillDropdown storageKey="zoiko-currency" ariaLabel="Select currency" options={currencyOptions} />
+        <NavPillDropdown
+          storageKey="zoiko-currency"
+          ariaLabel="Select currency"
+          options={currencyOptions}
+          value={currency}
+          onSelect={setCurrency}
+        />
       </div>
     </div>
   );

@@ -91,47 +91,69 @@ export function FeaturedGuidesSection() {
               </span>
             </motion.div>
 
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-              {filtered.map((guide) => (
-                <motion.div
-                  key={guide.key}
-                  variants={fadeUp}
-                  whileHover={{ y: -4, boxShadow: "0 20px 40px -12px rgba(14,47,115,0.12)" }}
-                  transition={{ duration: 0.25, ease: easeOut }}
-                  className="group flex overflow-hidden rounded-2xl border border-[#E9E0D3] bg-white"
+            {filtered.length === 0 ? (
+              <div className="flex flex-col items-start gap-3 rounded-2xl border border-[#E9E0D3] bg-white p-6">
+                <p className="font-heading text-base font-medium text-brand-navy">
+                  {t("No guides match the selected filters.")}
+                </p>
+                <p className="text-sm text-neutral-500">
+                  {t("Try choosing another role or topic, or reset filters to view all guides.")}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRole(roleFilters[0]);
+                    setTopic(topicFilters[0]);
+                  }}
+                  className="rounded-full border border-brand-navy bg-brand-navy px-4 py-1.5 text-xs font-medium text-white transition-colors hover:bg-brand-navy/90"
                 >
-                  <div className="relative w-28 shrink-0 overflow-hidden">
-                    <ImageFade
-                      src={guide.image}
-                      alt={t(guide.title)}
-                      fill
-                      sizes="112px"
-                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                    />
-                  </div>
-
-                  <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-4">
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="font-heading text-base font-medium leading-snug text-brand-navy">
-                        {t(guide.title)}
-                      </h3>
-                      <StatusBadge status={guide.status} className="shrink-0" />
+                  {t("Reset filters")}
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                {filtered.map((guide) => (
+                  <motion.div
+                    key={guide.key}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    whileHover={{ y: -4, boxShadow: "0 20px 40px -12px rgba(14,47,115,0.12)" }}
+                    transition={{ duration: 0.25, ease: easeOut }}
+                    className="group flex overflow-hidden rounded-2xl border border-[#E9E0D3] bg-white"
+                  >
+                    <div className="relative w-28 shrink-0 overflow-hidden">
+                      <ImageFade
+                        src={guide.image}
+                        alt={t(guide.title)}
+                        fill
+                        sizes="112px"
+                        className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                      />
                     </div>
-                    <p className="text-xs text-neutral-400">
-                      {t(guide.role)} · {t(guide.stage)} · {t(guide.format)} · {guide.duration}
-                    </p>
-                    <p className="text-xs leading-relaxed text-neutral-500">{t(guide.description)}</p>
-                    <button
-                      type="button"
-                      onClick={() => setActiveGuide(guide)}
-                      className="mt-auto w-fit text-sm font-semibold text-brand-red transition-colors hover:text-brand-red-dark"
-                    >
-                      {t("Start this guide")} →
-                    </button>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
+
+                    <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-4">
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="font-heading text-base font-medium leading-snug text-brand-navy">
+                          {t(guide.title)}
+                        </h3>
+                        <StatusBadge status={guide.status} className="shrink-0" />
+                      </div>
+                      <p className="text-xs text-neutral-400">
+                        {t(guide.role)} · {t(guide.stage)} · {t(guide.format)} · {guide.duration}
+                      </p>
+                      <p className="text-xs leading-relaxed text-neutral-500">{t(guide.description)}</p>
+                      <button
+                        type="button"
+                        onClick={() => setActiveGuide(guide)}
+                        className="mt-auto w-fit text-sm font-semibold text-brand-red transition-colors hover:text-brand-red-dark"
+                      >
+                        {t("Start this guide")} →
+                      </button>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            )}
           </div>
         </Reveal>
       </Container>

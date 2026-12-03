@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import { useCurrency } from "@/lib/currency/CurrencyProvider";
 import type { Room } from "./data";
 
 // Deterministic pseudo-placement so pins land in different spots per room
@@ -22,6 +23,7 @@ type MapViewProps = {
 
 export function MapView({ roomsToShow, hoveredId, onHover }: MapViewProps) {
   const { t } = useLanguage();
+  const { formatPrice } = useCurrency();
   return (
     <div className="relative h-[420px] w-full overflow-hidden rounded-2xl border border-[#E9E0D3] bg-[#EFEAE0]">
       <div
@@ -58,7 +60,7 @@ export function MapView({ roomsToShow, hoveredId, onHover }: MapViewProps) {
                   : "border-[#E9E0D3] bg-white text-brand-navy"
               }`}
             >
-              ${room.price.toLocaleString()}
+              {formatPrice(room.price)}
             </span>
             <span
               className={`-mt-px h-2 w-2 rotate-45 border-b border-r ${

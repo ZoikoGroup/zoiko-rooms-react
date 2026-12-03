@@ -3,6 +3,7 @@ import { Fraunces, Inter } from "next/font/google";
 import { SiteChrome } from "@/components/layout/SiteChrome";
 import { SearchProvider } from "@/components/search";
 import { LanguageProvider } from "@/lib/i18n/LanguageProvider";
+import { CurrencyProvider } from "@/lib/currency/CurrencyProvider";
 import { ChatProvider } from "@/components/assistant";
 import "./globals.css";
 
@@ -37,11 +38,13 @@ export default function RootLayout({
     <html lang="en" className={`${inter.variable} ${fraunces.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-brand-cream font-sans text-brand-ink">
         <LanguageProvider>
-          <SearchProvider>
-            <ChatProvider>
-              <SiteChrome>{children}</SiteChrome>
-            </ChatProvider>
-          </SearchProvider>
+          <CurrencyProvider>
+            <SearchProvider>
+              <ChatProvider>
+                <SiteChrome>{children}</SiteChrome>
+              </ChatProvider>
+            </SearchProvider>
+          </CurrencyProvider>
         </LanguageProvider>
       </body>
     </html>

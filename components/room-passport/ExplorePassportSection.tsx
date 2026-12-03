@@ -7,17 +7,17 @@ import { easeOut } from "@/lib/motion";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { Eyebrow } from "./shared";
 
-// Explicit bento placement: address is a tall tile spanning column 1's first
-// two rows, furnishings sits below it, and dimensions spans both remaining
-// columns across the top row.
+// Responsive bento placement:
+// - Mobile (< sm): 2-column grid matching Figma 419:805 (address, dimensions, and furnishings span 2 cols; lockability/bathroom and internet/household sit side by side).
+// - Desktop (sm+): 3-column bento grid.
 const placement: Record<string, string> = {
-  address: "col-start-1 row-start-1 row-span-2",
-  dimensions: "col-start-2 col-span-2 row-start-1",
-  lockability: "col-start-2 row-start-2",
-  bathroom: "col-start-3 row-start-2",
-  furnishings: "col-start-1 row-start-3",
-  internet: "col-start-2 row-start-3",
-  household: "col-start-3 row-start-3",
+  address: "col-span-2 aspect-[601/274] sm:aspect-auto sm:col-span-1 sm:col-start-1 sm:row-start-1 sm:row-span-2",
+  dimensions: "col-span-2 aspect-[601/130] sm:aspect-auto sm:col-start-2 sm:col-span-2 sm:row-start-1",
+  lockability: "col-span-1 aspect-[294/130] sm:aspect-auto sm:col-start-2 sm:row-start-2",
+  bathroom: "col-span-1 aspect-[294/130] sm:aspect-auto sm:col-start-3 sm:row-start-2",
+  furnishings: "col-span-2 aspect-[601/130] sm:aspect-auto sm:col-span-1 sm:col-start-1 sm:row-start-3",
+  internet: "col-span-1 aspect-[294/130] sm:aspect-auto sm:col-start-2 sm:row-start-3",
+  household: "col-span-1 aspect-[294/130] sm:aspect-auto sm:col-start-3 sm:row-start-3",
 };
 
 const fields = [
@@ -95,7 +95,7 @@ export function ExplorePassportSection() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-[2fr_1fr_1fr] gap-3 [grid-auto-rows:140px] sm:[grid-auto-rows:180px]">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-[2fr_1fr_1fr] sm:[grid-auto-rows:180px]">
             {fields.map(({ key, label, image }) => {
               const isSelected = selectedKey === key;
               return (
@@ -106,14 +106,16 @@ export function ExplorePassportSection() {
                   transition={{ duration: 0.2, ease: easeOut }}
                   onClick={() => setSelectedKey(key)}
                   aria-label={t(label)}
-                  className={`relative overflow-hidden  transition-shadow ${
-                    isSelected ? "ring-brand-navy" : "ring-transparent"
+                  className={`relative overflow-hidden rounded-2xl transition-shadow ${
+                    isSelected ? "ring-2 ring-brand-navy" : "ring-transparent"
                   } ${placement[key]}`}
                 >
                   <ImageFade
                     src={image}
                     alt={t(label)}
                     fill
+                    sizes="(min-width: 640px) 33vw, 50vw"
+                    className="object-cover"
                   />
                 </motion.button>
               );

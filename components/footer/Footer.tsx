@@ -3,6 +3,7 @@
 import { Container, Reveal } from "@/components/ui";
 import { regionOptions, languageOptions, currencyOptions } from "@/lib/nav-data";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import { useCurrency } from "@/lib/currency/CurrencyProvider";
 import { footerColumns } from "./footer-data";
 import { FooterBrand } from "./FooterBrand";
 import { FooterPillDropdown } from "./FooterPillDropdown";
@@ -13,6 +14,7 @@ import { FooterBottomBar } from "./FooterBottomBar";
 
 export function Footer() {
   const { language, setLanguage } = useLanguage();
+  const { currency, setCurrency } = useCurrency();
 
   return (
     <footer className="mt-auto bg-[#1B2438]">
@@ -33,6 +35,8 @@ export function Footer() {
                 storageKey="zoiko-currency"
                 ariaLabel="Select currency"
                 options={currencyOptions}
+                value={currency}
+                onSelect={setCurrency}
                 showCode
               />
             </div>

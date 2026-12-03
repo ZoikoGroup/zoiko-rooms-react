@@ -1,5 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 const ROOMS = [
   {
@@ -64,19 +67,20 @@ const STEPS = [
 ] as const;
 
 export default function FeaturedRooms() {
+  const { t } = useLanguage();
   return (
     <section className="w-full overflow-x-hidden bg-[#0a0e17] px-6 py-14 text-white sm:px-8 lg:px-10">
       <div className="mx-auto max-w-[1200px]">
         {/* Featured rooms */}
         <div className="text-center">
           <p className="font-mono text-sm uppercase tracking-[0.18em] text-[#d9473f]">
-            Sample Listings
+            {t("Sample Listings")}
           </p>
           <h2 className="mt-3 font-serif text-3xl font-bold tracking-tight sm:text-4xl">
-            Featured Rooms on Sale
+            {t("Featured Rooms on Sale")}
           </h2>
           <p className="mt-3 text-base text-white/60">
-            Lock in your 20% Black Friday discount today.
+            {t("Lock in your 20% Black Friday discount today.")}
           </p>
         </div>
 
@@ -95,7 +99,7 @@ export default function FeaturedRooms() {
                   className="object-cover"
                 />
                 <span className="absolute bottom-2 left-2 rounded bg-[#e0392d] px-2 py-1 text-sm font-bold uppercase text-white">
-                  20% Off BF
+                  {t("20% Off BF")}
                 </span>
               </div>
               <div className="p-4">
@@ -104,14 +108,14 @@ export default function FeaturedRooms() {
                   <span className="text-sm text-white/40 line-through">
                     {room.was}
                   </span>
-                  <span className="text-base font-bold">/mo</span>
+                  <span className="text-base font-bold">{t("/mo")}</span>
                 </p>
                 <p className="mt-1 text-sm text-white/60">{room.location}</p>
                 <Link
                   href="https://app.zoikorooms.com/account"
                   className="mt-4 inline-flex w-full items-center justify-center rounded-md bg-[#e0392d] px-4 py-2.5 text-sm font-semibold text-white"
                 >
-                  Claim Offer
+                  {t("Claim Offer")}
                 </Link>
               </div>
             </li>
@@ -121,14 +125,13 @@ export default function FeaturedRooms() {
         {/* Journey */}
         <div className="mt-24 text-center">
           <p className="font-mono text-sm uppercase tracking-[0.18em] text-[#d9473f]">
-            Seamless Journey
+            {t("Seamless Journey")}
           </p>
           <h2 className="mt-3 font-serif text-3xl font-bold tracking-tight sm:text-4xl">
-            From Search to Move-In
+            {t("From Search to Move-In")}
           </h2>
           <p className="mt-3 text-base text-white/60">
-            A streamlined digital workflow built for speed, transparency, and
-            complete security.
+            {t("A streamlined digital workflow built for speed, transparency, and complete security.")}
           </p>
         </div>
 
@@ -146,10 +149,10 @@ export default function FeaturedRooms() {
                 {step.number}
               </p>
               <h3 className="mt-3 font-serif text-lg font-bold">
-                {step.title}
+                {t(step.title)}
               </h3>
               <p className="mt-2 text-sm leading-5 text-white/60">
-                {step.description}
+                {t(step.description)}
               </p>
             </li>
           ))}

@@ -2,6 +2,7 @@ import type { Dictionary, LanguageDictionaries } from "./types";
 import { navbarFooterDictionary } from "./dictionaries/navbar-footer";
 import { sharedUiDictionary } from "./dictionaries/shared-ui";
 import { assistantDictionary } from "./dictionaries/assistant";
+import { blackFridayDictionary } from "./dictionaries/black-friday";
 
 export type { LanguageCode } from "./types";
 
@@ -19,4 +20,5 @@ export const translations: Record<keyof LanguageDictionaries, Dictionary> = merg
   navbarFooterDictionary,
   sharedUiDictionary,
   assistantDictionary,
+  blackFridayDictionary,
 );
