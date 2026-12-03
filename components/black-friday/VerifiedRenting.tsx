@@ -1,6 +1,9 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { Flame } from "lucide-react";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 const CARDS = [
   {
@@ -30,19 +33,20 @@ const CARDS = [
 ] as const;
 
 export default function VerifiedRenting() {
+  const { t } = useLanguage();
   return (
     <section className="w-full overflow-x-hidden bg-[#0a0e17] px-6 py-12 text-white sm:px-8 lg:px-10">
       <div className="mx-auto max-w-[1200px]">
         {/* Heading */}
         <div className="text-center">
           <p className="font-mono text-sm uppercase tracking-[0.18em] text-[#d9473f]">
-            Trust &amp; Verification
+            {t("Trust & Verification")}
           </p>
           <h2 className="mt-3 font-serif text-3xl font-bold tracking-tight sm:text-4xl">
-            Welcome to verified renting.
+            {t("Welcome to verified renting.")}
           </h2>
           <p className="mt-3 text-base text-white/60">
-            Every claim is backed by inspectable evidence.
+            {t("Every claim is backed by inspectable evidence.")}
           </p>
         </div>
 
@@ -55,13 +59,13 @@ export default function VerifiedRenting() {
             />
             <span>
               <strong className="font-bold text-[#e0b062]">
-                Black Friday Bonus:
+                {t("Black Friday Bonus:")}
               </strong>{" "}
-              Book any verified room before Nov 30 to lock in zero booking fees.
+              {t("Book any verified room before Nov 30 to lock in zero booking fees.")}
             </span>
           </p>
           <span className="inline-flex shrink-0 self-start rounded bg-[#e0392d] px-3 py-1 text-sm font-bold uppercase text-white sm:self-auto">
-            Active Offer
+            {t("Active Offer")}
           </span>
         </div>
 
@@ -82,9 +86,9 @@ export default function VerifiedRenting() {
                 />
               </div>
               <div className="p-4">
-                <h3 className="font-serif text-lg font-bold">{card.title}</h3>
+                <h3 className="font-serif text-lg font-bold">{t(card.title)}</h3>
                 <p className="mt-2 text-sm leading-5 text-white/60">
-                  {card.description}
+                  {t(card.description)}
                 </p>
               </div>
             </li>
@@ -104,20 +108,19 @@ export default function VerifiedRenting() {
           </div>
           <div className="flex flex-col justify-center p-8 sm:p-10">
             <p className="font-mono text-sm uppercase tracking-[0.18em] text-[#f0807a]">
-              Black Friday Featured
+              {t("Black Friday Featured")}
             </p>
             <h3 className="mt-4 font-serif text-3xl font-bold leading-tight">
-              Evidence you can actually inspect.
+              {t("Evidence you can actually inspect.")}
             </h3>
             <p className="mt-4 text-base leading-6 text-white/75">
-              Take advantage of our 20% seasonal markdown on all curated partner
-              rooms.
+              {t("Take advantage of our 20% seasonal markdown on all curated partner rooms.")}
             </p>
             <Link
               href="https://app.zoikorooms.com/account"
               className="mt-6 inline-flex items-center justify-center self-start rounded-lg bg-[#e0392d] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#e0392d]/30"
             >
-              Browse BF Rooms Now →
+              {t("Browse BF Rooms Now →")}
             </Link>
           </div>
         </div>

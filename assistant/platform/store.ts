@@ -76,6 +76,9 @@ export function appendMessage(conversationId: string, ownerId: string, message: 
     createdAt: now(),
   };
   conv.messages.push(msg);
+  if (message.role === "user" && conv.title === "New chat") {
+    conv.title = autoTitle(message.content);
+  }
   conv.updatedAt = now();
   return msg;
 }

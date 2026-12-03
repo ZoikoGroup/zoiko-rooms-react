@@ -11,6 +11,7 @@ import { useSearchModal } from "@/components/search";
 import { useLockBodyScroll } from "@/lib/hooks/useLockBodyScroll";
 import { easeOut } from "@/lib/motion";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import { useCurrency } from "@/lib/currency/CurrencyProvider";
 import { NavPillDropdown } from "./NavPillDropdown";
 
 export function MobileMenu() {
@@ -19,6 +20,7 @@ export function MobileMenu() {
   const [mounted, setMounted] = useState(false);
   const { open: openSearch } = useSearchModal();
   const { language, setLanguage, t } = useLanguage();
+  const { currency, setCurrency } = useCurrency();
   useLockBodyScroll(isOpen);
 
 useEffect(() => {
@@ -126,8 +128,16 @@ useEffect(() => {
                   options={languageOptions}
                   value={language}
                   onSelect={setLanguage}
+                  direction="up"
                 />
-                <NavPillDropdown storageKey="zoiko-currency" ariaLabel="Select currency" options={currencyOptions} />
+                <NavPillDropdown
+                  storageKey="zoiko-currency"
+                  ariaLabel="Select currency"
+                  options={currencyOptions}
+                  value={currency}
+                  onSelect={setCurrency}
+                  direction="up"
+                />
               </div>
             </div>
 
@@ -146,7 +156,7 @@ useEffect(() => {
   );
 
   return (
-    <div className="min-[1180px]:hidden">
+    <div className="xl:hidden">
       <button
         type="button"
         onClick={() => setIsOpen(true)}

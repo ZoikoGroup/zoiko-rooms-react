@@ -4,11 +4,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Container, Reveal } from "@/components/ui";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
-import { rooms, budgetOptions } from "./data";
+import { rooms, budgetOptions, type Room } from "./data";
 import { SearchFiltersBar, type DraftFilters } from "./SearchFiltersBar";
 import { FilterChipsRow } from "./FilterChipsRow";
 import { ResultsToolbar, type ViewMode } from "./ResultsToolbar";
 import { RoomCard } from "./RoomCard";
+import { RoomDetailModal } from "./RoomDetailModal";
 import { MapView } from "./MapView";
 import { SupportCallouts } from "./SupportCallouts";
 
@@ -47,6 +48,7 @@ export function SearchRoomsView() {
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
   const [comparingIds, setComparingIds] = useState<Set<string>>(new Set());
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [selectedRoom, setSelectedRoom] = useState<Room | null>(null);
 
   const [searchSaved, setSearchSaved] = useState(false);
   const [alertCreated, setAlertCreated] = useState(false);
@@ -189,6 +191,7 @@ export function SearchRoomsView() {
                   onToggleSaved={() => toggleSaved(room.id)}
                   comparing={comparingIds.has(room.id)}
                   onToggleComparing={() => toggleComparing(room.id)}
+                  onView={() => setSelectedRoom(room)}
                 />
               ))}
             </Reveal>
@@ -200,6 +203,7 @@ export function SearchRoomsView() {
       )}
 
       <SupportCallouts onEditSearch={handleEditSearch} onSaveSearch={() => setSearchSaved((v) => !v)} />
+      <RoomDetailModal room={selectedRoom} onClose={() => setSelectedRoom(null)} platformUrl={PLATFORM_APP_URL} />
     </Container>
   );
 }

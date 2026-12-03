@@ -243,13 +243,13 @@ export function HeroSection() {
             </motion.div>
           </div>
 
-          {/* Floating testimonial card — positioned against the whole card, own z-index, own width */}
+          {/* Floating testimonial card — stacked below hero copy on mobile/tablet, floating on desktop */}
           <motion.div
             variants={fadeUp}
-            className="absolute inset-x-5 bottom-5 z-10 flex flex-col gap-4 rounded-3xl bg-white p-5 shadow-lg sm:inset-x-auto sm:bottom-8 sm:right-8 sm:w-100"
+            className="mx-6 mb-6 z-10 flex flex-col gap-4 rounded-3xl border border-[#E9E0D3]/60 bg-white p-5 shadow-lg sm:mx-10 sm:mb-10 lg:m-0 lg:border-0 lg:absolute lg:bottom-8 lg:right-8 lg:w-100"
           >
-            <div className="flex items-center gap-3">
-              <div className="flex -space-x-3">
+            <div className="flex flex-wrap items-center gap-3 sm:flex-nowrap">
+              <div className="flex shrink-0 -space-x-3">
                 {avatarIds.map((id) => (
                   <ImageFade
                     key={id}
@@ -257,11 +257,11 @@ export function HeroSection() {
                     alt=""
                     width={44}
                     height={44}
-                    className="h-11 w-11 rounded-full border-2 border-white object-cover"
+                    className="h-11 w-11 shrink-0 rounded-full border-2 border-white object-cover"
                   />
                 ))}
               </div>
-              <p className="text-sm font-regular leading-snug ml-10 text-brand-navy">
+              <p className="min-w-0 flex-1 text-sm leading-snug text-brand-navy">
                 {t("Join thousands of verified renters and landlords")}
               </p>
             </div>

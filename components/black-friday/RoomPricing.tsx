@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { Check, Star } from "lucide-react";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 const STATS = [
   { value: "100+", label: "Markets Live" },
@@ -49,6 +52,7 @@ const PLANS = [
 ] as const;
 
 export default function RoomPricing() {
+  const { t } = useLanguage();
   return (
     <section id="deals" className="w-full overflow-x-hidden bg-[#121824] text-white">
       {/* Stats */}
@@ -61,7 +65,7 @@ export default function RoomPricing() {
             <p className="font-serif text-3xl font-bold text-[#d9473f]">
               {stat.value}
             </p>
-            <p className="mt-1 text-sm text-white/50">{stat.label}</p>
+            <p className="mt-1 text-sm text-white/50">{t(stat.label)}</p>
           </li>
         ))}
       </ul>
@@ -71,14 +75,13 @@ export default function RoomPricing() {
         <div className="mx-auto max-w-[1200px]">
           <div className="text-center">
             <p className="font-mono text-sm uppercase tracking-[0.18em] text-[#d9473f]">
-              Black Friday 2026 Pricing
+              {t("Black Friday 2026 Pricing")}
             </p>
             <h2 className="mt-4 font-serif text-3xl font-bold tracking-tight sm:text-4xl">
-              Choose Your Plan &amp; Save 20%
+              {t("Choose Your Plan & Save 20%")}
             </h2>
             <p className="mt-3 text-base text-white/60">
-              Special promotional rates valid during the Black Friday event
-              window.
+              {t("Special promotional rates valid during the Black Friday event window.")}
             </p>
           </div>
 
@@ -94,12 +97,12 @@ export default function RoomPricing() {
               >
                 {plan.featured && (
                   <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#d9473f] px-3 py-1 text-sm font-bold uppercase tracking-[0.06em]">
-                    Best Value
+                    {t("Best Value")}
                   </span>
                 )}
 
-                <h3 className="font-serif text-xl font-bold">{plan.name}</h3>
-                <p className="mt-2 text-sm text-white/60">{plan.description}</p>
+                <h3 className="font-serif text-xl font-bold">{t(plan.name)}</h3>
+                <p className="mt-2 text-sm text-white/60">{t(plan.description)}</p>
 
                 <p className="mt-6 flex items-baseline gap-2">
                   <span className="text-base text-white/40 line-through">
@@ -108,7 +111,7 @@ export default function RoomPricing() {
                   <span className="font-serif text-4xl font-bold">
                     {plan.price}
                   </span>
-                  <span className="text-sm text-white/50">/mo</span>
+                  <span className="text-sm text-white/50">{t("/mo")}</span>
                 </p>
 
                 <p className="mt-4 flex items-center gap-2 rounded-md bg-white/5 px-3 py-2 text-sm font-semibold text-[#e0b062]">
@@ -116,7 +119,7 @@ export default function RoomPricing() {
                     className="h-4 w-4 shrink-0 fill-[#e0b062]"
                     aria-hidden="true"
                   />
-                  {plan.badge}
+                  {t(plan.badge)}
                 </p>
 
                 <ul className="mt-5 flex-1 space-y-3">
@@ -129,7 +132,7 @@ export default function RoomPricing() {
                         className="h-4 w-4 shrink-0 text-[#3ddc84]"
                         aria-hidden="true"
                       />
-                      {feature}
+                      {t(feature)}
                     </li>
                   ))}
                 </ul>
@@ -142,7 +145,7 @@ export default function RoomPricing() {
                       : "mt-8 inline-flex items-center justify-center rounded-lg bg-white/10 px-4 py-3.5 text-sm font-bold text-white"
                   }
                 >
-                  {plan.cta}
+                  {t(plan.cta)}
                 </Link>
               </li>
             ))}

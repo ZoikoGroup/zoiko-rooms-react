@@ -2,7 +2,9 @@
 
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { ChevronDown } from "lucide-react";
+import { CheckCircle2, ChevronDown } from "lucide-react";
+
+type FormErrors = Partial<Record<"whatHappened" | "contactMethod", string>>;
 
 export default function ReportSafetyIssueSection() {
   const [immediateDanger, setImmediateDanger] = useState("No");
@@ -11,10 +13,31 @@ export default function ReportSafetyIssueSection() {
   const [requestedAction, setRequestedAction] = useState("Stop a payment");
   const [whatHappened, setWhatHappened] = useState("");
   const [contactMethod, setContactMethod] = useState("");
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Handle form submission logic
+
+    const nextErrors: FormErrors = {};
+    if (!whatHappened.trim()) {
+      nextErrors.whatHappened = "Please describe what happened.";
+    }
+    if (!contactMethod.trim()) {
+      nextErrors.contactMethod = "Please enter a safe email or phone number.";
+    }
+
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length === 0) {
+      setSubmitted(true);
+    }
+  };
+
+  const handleReset = () => {
+    setWhatHappened("");
+    setContactMethod("");
+    setErrors({});
+    setSubmitted(false);
   };
 
   return (
@@ -43,7 +66,29 @@ export default function ReportSafetyIssueSection() {
           transition={{ duration: 0.4 }}
           className="bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-[#E9E0D3]"
         >
-          <form onSubmit={handleSubmit} className="space-y-6">
+          {submitted ? (
+            <div className="flex flex-col items-center gap-3 py-10 text-center">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+                <CheckCircle2 className="h-6 w-6" />
+              </span>
+              <h3 className="font-serif text-xl font-bold text-[#14213D]">
+                Safety report submitted
+              </h3>
+              <p className="max-w-md text-xs sm:text-sm leading-relaxed text-[#555E68]">
+                Your confidential report ({riskCategory} · {requestedAction}) has
+                been received. Our safety team will reach out via{" "}
+                <span className="font-semibold text-[#14213D]">{contactMethod}</span>.
+              </p>
+              <button
+                type="button"
+                onClick={handleReset}
+                className="mt-2 inline-flex items-center justify-center rounded-full border border-[#E9E0D3] px-6 py-2.5 text-xs sm:text-sm font-semibold text-[#14213D] transition-colors hover:bg-[#EFEFEF]"
+              >
+                Submit another report
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} noValidate className="space-y-6">
             {/* Row 1: Dropdowns */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {/* Field 1: Immediate Danger */}
@@ -156,10 +201,16 @@ export default function ReportSafetyIssueSection() {
               <textarea
                 rows={4}
                 value={whatHappened}
-                onChange={(e) => setWhatHappened(e.target.value)}
+                onChange={(e) => {
+                  setWhatHappened(e.target.value);
+                  if (errors.whatHappened) setErrors((prev) => ({ ...prev, whatHappened: undefined }));
+                }}
                 placeholder="Describe what happened and what outcome you're looking for."
                 className="w-full bg-white border border-[#E9E0D3] text-[#14213D] placeholder-[#A0AEC0] text-xs sm:text-sm font-medium rounded-2xl p-4 focus:outline-none focus:ring-2 focus:ring-[#1A2E6E] resize-none"
               />
+              {errors.whatHappened && (
+                <p className="text-xs font-medium text-red-600">{errors.whatHappened}</p>
+              )}
               <p className="text-[11px] sm:text-xs text-[#1A2E6E] font-medium pt-0.5">
                 Don&apos;t include passwords, one-time codes, full card details,
                 or unrelated sensitive documents. We&apos;ll request evidence
@@ -175,10 +226,16 @@ export default function ReportSafetyIssueSection() {
               <input
                 type="text"
                 value={contactMethod}
-                onChange={(e) => setContactMethod(e.target.value)}
+                onChange={(e) => {
+                  setContactMethod(e.target.value);
+                  if (errors.contactMethod) setErrors((prev) => ({ ...prev, contactMethod: undefined }));
+                }}
                 placeholder="Email or phone"
                 className="w-full bg-white border border-[#E9E0D3] text-[#14213D] placeholder-[#A0AEC0] text-xs sm:text-sm font-medium rounded-xl py-3.5 px-4 focus:outline-none focus:ring-2 focus:ring-[#1A2E6E]"
               />
+              {errors.contactMethod && (
+                <p className="text-xs font-medium text-red-600">{errors.contactMethod}</p>
+              )}
               <p className="text-[11px] sm:text-xs text-[#7A838E] font-normal pt-0.5">
                 Your report is shared only with the accountable team for this
                 issue, kept confidential from the person or listing you&apos;re
@@ -196,6 +253,7 @@ export default function ReportSafetyIssueSection() {
               </button>
             </div>
           </form>
+          )}
         </motion.div>
       </div>
     </section>

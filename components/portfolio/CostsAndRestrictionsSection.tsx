@@ -43,42 +43,42 @@ const featureCards: FeatureCard[] = [
     title: "Occupancy & capacity",
     description:
       "Approved maximum and room/bed model, with source and date \u2014 no hidden extra occupant.",
-    iconSrc: "/icons/vector (10).png",
+    iconSrc: "/icons/Vector (10).png",
     bgColor: "bg-[#EEF2FC]",
   },
   {
     title: "Stay dates",
     description:
       "Minimum/maximum stay, notice, renewal, extension, early termination and turnover.",
-    iconSrc: "/icons/vector (11).png",
+    iconSrc: "/icons/Vector (11).png",
     bgColor: "bg-[#EBF6EE]",
   },
   {
     title: "Household & shared living",
     description:
       "Private/shared spaces, current occupancy facts and household rules.",
-    iconSrc: "/icons/vector (12).png",
+    iconSrc: "/icons/Vector (12).png",
     bgColor: "bg-[#FAF0D9]",
   },
   {
     title: "Age & eligibility",
     description:
       "Only where lawful and necessary, with exact rule, source and alternatives.",
-    iconSrc: "/icons/vector (13).png",
+    iconSrc: "/icons/Vector (13).png",
     bgColor: "bg-[#FDE8E8]",
   },
   {
     title: "Pets & assistance animals",
     description:
       "Separate pet preference/rule from assistance-animal process; no disability inference.",
-    iconSrc: "/icons/vector (14).png",
+    iconSrc: "/icons/Vector (14).png",
     bgColor: "bg-[#EEF2FC]",
   },
   {
     title: "Protected traits",
     description:
       "Never used for ranking, matching, filtering or eligibility outside a narrowly authorized lawful program.",
-    iconSrc: "/icons/vector (15).png",
+    iconSrc: "/icons/Vector (15).png",
     bgColor: "bg-[#EBF6EE]",
   },
 ];

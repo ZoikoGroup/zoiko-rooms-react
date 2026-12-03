@@ -3,17 +3,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Flame, Plus, X } from "lucide-react";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 const FAQS = [
   {
     question: "How do I claim the Black Friday discount?",
-    answer: (
-      <>
-        Simply select any eligible room or plan during November 20–30, and the
-        20% discount will be automatically applied at checkout or via code{" "}
-        <strong className="font-bold text-white">BF20</strong>.
-      </>
-    ),
+    answerPrefix:
+      "Simply select any eligible room or plan during November 20–30, and the 20% discount will be automatically applied at checkout or via code",
+    answerCode: "BF20",
   },
   {
     question: 'What does "verified room" mean?',
@@ -52,6 +49,7 @@ const ACTIONS = [
 
 export default function RoomFaqCta() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const { t } = useLanguage();
 
   return (
     <section className="w-full overflow-x-hidden bg-[#0a0e17] px-6 py-14 text-white sm:px-8 lg:px-10">
@@ -59,10 +57,10 @@ export default function RoomFaqCta() {
         {/* FAQ */}
         <div className="text-center">
           <p className="font-mono text-sm uppercase tracking-[0.18em] text-[#d9473f]">
-            Support &amp; Clarity
+            {t("Support & Clarity")}
           </p>
           <h2 className="mt-3 font-serif text-3xl font-bold tracking-tight sm:text-4xl">
-            Frequently Asked Questions
+            {t("Frequently Asked Questions")}
           </h2>
         </div>
 
@@ -84,7 +82,7 @@ export default function RoomFaqCta() {
                   onClick={() => setOpenIndex(isOpen ? null : index)}
                   className="flex w-full items-center justify-between gap-4 px-4 py-4 text-left text-sm font-semibold"
                 >
-                  {faq.question}
+                  {t(faq.question)}
                   {isOpen ? (
                     <X
                       className="h-4 w-4 shrink-0 text-[#e0b062]"
@@ -104,7 +102,14 @@ export default function RoomFaqCta() {
                     aria-labelledby={buttonId}
                     className="px-4 pb-4 text-sm leading-6 text-white/60"
                   >
-                    {faq.answer}
+                    {"answerCode" in faq ? (
+                      <>
+                        {t(faq.answerPrefix)}{" "}
+                        <strong className="font-bold text-white">{faq.answerCode}</strong>.
+                      </>
+                    ) : (
+                      t(faq.answer)
+                    )}
                   </div>
                 )}
               </li>
@@ -122,16 +127,15 @@ export default function RoomFaqCta() {
           <div className="relative flex flex-col items-center">
             <p className="inline-flex items-center gap-2 rounded-full border border-[#d9473f]/60 bg-[#d9473f]/10 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.08em] text-[#f0807a]">
               <Flame className="h-4 w-4" aria-hidden="true" />
-              Black Friday Sale Ends Soon
+              {t("Black Friday Sale Ends Soon")}
             </p>
 
             <h2 className="mt-6 max-w-[760px] font-serif text-3xl font-bold leading-tight tracking-tight text-[#f7e0dc] sm:text-4xl">
-              Secure Your Room Before Black Friday Closes
+              {t("Secure Your Room Before Black Friday Closes")}
             </h2>
 
             <p className="mt-4 max-w-[460px] text-base leading-6 text-white/70">
-              Save 20% on verified mid-term housing across major European hubs.
-              Claim your promotional rate now before allocations fill up.
+              {t("Save 20% on verified mid-term housing across major European hubs. Claim your promotional rate now before allocations fill up.")}
             </p>
 
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
@@ -145,14 +149,13 @@ export default function RoomFaqCta() {
                       : "inline-flex items-center justify-center rounded-lg bg-white/10 px-6 py-3.5 text-sm font-semibold text-white"
                   }
                 >
-                  {action.label}
+                  {t(action.label)}
                 </Link>
               ))}
             </div>
 
             <p className="mt-8 text-sm text-white/50">
-              Valid for bookings confirmed through November 30, 2026. Subject to
-              partner availability.
+              {t("Valid for bookings confirmed through November 30, 2026. Subject to partner availability.")}
             </p>
           </div>
         </div>
