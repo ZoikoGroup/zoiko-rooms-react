@@ -79,16 +79,16 @@ export function AssistantHome({
             className="relative text-xl font-extrabold leading-tight @lg:text-2xl"
             style={{ color: "var(--color-home-title)" }}
           >
-            {HOME_GREETING.title}
+            {t(HOME_GREETING.title)}
           </h2>
           <p className="relative text-[15px] font-semibold @lg:text-base" style={{ color: "var(--color-home-title)" }}>
-            {HOME_GREETING.subtitle}
+            {t(HOME_GREETING.subtitle)}
           </p>
           <p className="relative mt-2 text-[13px] leading-relaxed @lg:text-sm" style={{ color: "var(--color-home-muted)" }}>
-            {HOME_GREETING.body}
+            {t(HOME_GREETING.body)}
           </p>
           <p className="relative mt-2.5 text-sm font-medium" style={{ color: "var(--color-home-title)" }}>
-            {HOME_GREETING.question}
+            {t(HOME_GREETING.question)}
           </p>
         </div>
         <p
@@ -96,11 +96,14 @@ export function AssistantHome({
           className="pointer-events-none absolute right-3 top-4 hidden -rotate-12 text-lg leading-tight @lg:block"
           style={{ color: "var(--color-brand-red)", fontFamily: '"Segoe Script", "Brush Script MT", "Comic Sans MS", cursive' }}
         >
-          {HOME_GREETING.tagline.map((word, i) => (
-            <span key={word} className="block" style={{ paddingLeft: `${i * 0.6}rem` }}>
+          {HOME_GREETING.tagline.map((english, i) => {
+            const word = t(english);
+            return (
+            <span key={english} className="block" style={{ paddingLeft: `${i * 0.6}rem` }}>
               {word}
             </span>
-          ))}
+            );
+          })}
           <span className="mt-0.5 block h-0.5 w-16 rounded-full" style={{ backgroundColor: "var(--color-brand-red)" }} />
         </p>
       </section>
@@ -128,10 +131,10 @@ export function AssistantHome({
                   <Icon aria-hidden="true" className="h-5 w-5" strokeWidth={2.4} />
                 </span>
                 <span className="block text-[15px] font-extrabold leading-snug" style={{ color: "var(--color-home-title)" }}>
-                  {title}
+                  {t(title)}
                 </span>
                 <span className="mt-1 block text-xs leading-snug" style={{ color: "var(--color-home-muted)" }}>
-                  {subtitle}
+                  {t(subtitle)}
                 </span>
               </span>
               <ChevronRight
@@ -146,7 +149,7 @@ export function AssistantHome({
         <section aria-labelledby="ask-zoiko-popular">
           <div className="mb-2 flex items-center justify-between">
             <h3 id="ask-zoiko-popular" className="text-base font-extrabold" style={{ color: "var(--color-home-title)" }}>
-              Popular questions
+              {t("Popular questions")}
             </h3>
             {hasMore && (
               <button
@@ -156,7 +159,7 @@ export function AssistantHome({
                 className="flex items-center gap-0.5 text-xs font-medium hover:underline"
                 style={{ color: "var(--color-home-muted)" }}
               >
-                {showAll ? "Show fewer" : "See all"}
+                {showAll ? t("Show fewer") : t("See all")}
                 {showAll ? <ChevronUp aria-hidden="true" className="h-3.5 w-3.5" /> : <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" />}
               </button>
             )}

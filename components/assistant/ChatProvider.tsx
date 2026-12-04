@@ -644,6 +644,11 @@ export function ChatProvider({ children }: { children: ReactNode }) {
 
       if (generationRef.current !== requestGeneration) return;
 
+      if (typeof data.answer !== "string" || !data.answer.trim()) {
+        const message = "The assistant didn't return an answer. Please try again.";
+        throw new ChatRequestError(language === "EN" ? message : translations[language]?.[message] ?? message);
+      }
+
       const assistantId = `asst_${Date.now()}`;
       freshMessageIds.add(assistantId);
       const assistantMessage: ChatMessage = {
