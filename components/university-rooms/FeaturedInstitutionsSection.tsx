@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { Check } from "lucide-react";
 import { Container, Reveal, EvidenceBadge } from "@/components/ui";
@@ -97,11 +98,15 @@ function InstitutionCard({ institution }: { institution: Institution }) {
       transition={{ duration: 0.25, ease: easeOut }}
       className="group flex flex-col overflow-hidden rounded-2xl border border-black/5 bg-white shadow-sm"
     >
-      <div className="overflow-hidden">
+      <Link
+        href="/find-a-room/search-rooms"
+        aria-label={`${t("Explore University")}: ${name}`}
+        className="block overflow-hidden"
+      >
         <div className="transition-transform duration-500 ease-out group-hover:scale-105">
           <NaturalImage src={image} alt={name} />
         </div>
-      </div>
+      </Link>
       <div className="flex flex-col gap-1.5 p-5">
         <h3 className="font-heading text-lg font-medium text-brand-navy">{name}</h3>
         <p className="text-sm text-neutral-500">{t(description)}</p>

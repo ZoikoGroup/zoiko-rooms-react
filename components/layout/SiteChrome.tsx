@@ -18,6 +18,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   }
 
   const isChatPage = pathname === "/chat";
+  const isHomePage = pathname === "/";
 
    return (
     <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden">

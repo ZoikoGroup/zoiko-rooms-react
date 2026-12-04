@@ -6,6 +6,7 @@ import { EvidenceBadge } from "@/components/ui";
 import { NaturalImage } from "@/components/find-a-room/NaturalImage";
 import { easeOut } from "@/lib/motion";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import { useCurrency } from "@/lib/currency/CurrencyProvider";
 import type { Room } from "./data";
 
 type RoomCardProps = {
@@ -14,10 +15,12 @@ type RoomCardProps = {
   onToggleSaved: () => void;
   comparing: boolean;
   onToggleComparing: () => void;
+  onView: () => void;
 };
 
-export function RoomCard({ room, saved, onToggleSaved, comparing, onToggleComparing }: RoomCardProps) {
+export function RoomCard({ room, saved, onToggleSaved, comparing, onToggleComparing, onView }: RoomCardProps) {
   const { t } = useLanguage();
+  const { formatPrice } = useCurrency();
   return (
     <motion.div
       layout
@@ -37,7 +40,7 @@ export function RoomCard({ room, saved, onToggleSaved, comparing, onToggleCompar
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <p className="font-heading text-lg font-semibold text-brand-navy">
-            ${room.price.toLocaleString()}/month
+            {formatPrice(room.price, "/month")}
             <span className="ml-2 font-sans text-sm font-normal text-neutral-400">{t(room.priceNote)}</span>
           </p>
           <EvidenceBadge label={t(room.statusLabel)} tone={room.statusTone} variant="outline" />
@@ -49,7 +52,13 @@ export function RoomCard({ room, saved, onToggleSaved, comparing, onToggleCompar
         <EvidenceBadge label={t(room.evidenceLabel)} tone={room.evidenceTone} variant="outline" className="w-fit" />
 
         <div className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-medium text-brand-red">
-          <span className="cursor-default text-brand-red">{t("View room")}</span>
+          <button
+            type="button"
+            onClick={onView}
+            className="text-brand-red transition-colors hover:text-brand-red-dark"
+          >
+            {t("View room")}
+          </button>
           <button
             type="button"
             onClick={onToggleSaved}

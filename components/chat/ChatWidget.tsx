@@ -325,15 +325,27 @@ export function ChatWidget() {
 
   return (
     <div className="relative flex h-full min-h-[70vh] overflow-hidden rounded-2xl border" style={{ borderColor: "var(--color-header-border)", backgroundColor: "#fff" }}>
+      {historyOpen && (
+        <div
+          onClick={() => setHistoryOpen(false)}
+          aria-hidden="true"
+          className="absolute inset-0 z-20 bg-black/30 md:hidden"
+        />
+      )}
       {/* History panel */}
       <div
-        className={`flex w-64 shrink-0 flex-col border-r bg-neutral-50 transition-all duration-200 ${historyOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"} md:w-72 md:block ${historyOpen ? "block absolute inset-y-0 left-0 z-30" : "hidden md:block"}`}
+        className={`flex w-64 shrink-0 flex-col border-r bg-neutral-50 transition-all duration-200 ${historyOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"} md:static md:w-72 md:block ${historyOpen ? "block absolute inset-y-0 left-0 z-30" : "hidden md:block"}`}
         style={{ borderColor: "var(--color-header-border)" }}
       >
         <div className="flex items-center justify-between border-b px-4 py-3" style={{ borderColor: "var(--color-header-border)" }}>
           <span className="text-sm font-semibold text-neutral-700">Chats</span>
-          <button onClick={() => setHistoryOpen(false)} className="text-neutral-400 md:hidden">
-            <span className="text-xs">✕</span>
+          <button
+            type="button"
+            aria-label="Close chats"
+            onClick={() => setHistoryOpen(false)}
+            className="rounded p-1 text-neutral-500 hover:bg-neutral-200/60 md:hidden"
+          >
+            <span className="text-sm leading-none">✕</span>
           </button>
         </div>
         <div className="flex-1 overflow-y-auto p-2">

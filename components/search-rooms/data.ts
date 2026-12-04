@@ -30,7 +30,7 @@ export const rooms: Room[] = [
     tags: ["furnished", "live-in-provider", "near-transit"],
     stayLength: "3-6",
     accessible: false,
-    image: "/images/search-rooms/room-green-line.jpg",
+    image: "/images/search-rooms/room-green-line.png",
   },
   {
     id: "step-free-home",
@@ -45,7 +45,7 @@ export const rooms: Room[] = [
     tags: ["furnished", "bills-included", "step-free", "near-transit"],
     stayLength: "3-6",
     accessible: true,
-    image: "/images/search-rooms/room-step-free-home.jpg",
+    image: "/images/search-rooms/room-step-free-home.png",
   },
   {
     id: "university-shuttle",
@@ -60,7 +60,7 @@ export const rooms: Room[] = [
     tags: ["furnished", "near-transit"],
     stayLength: "6-12",
     accessible: false,
-    image: "/images/search-rooms/room-university-shuttle.jpg",
+    image: "/images/search-rooms/room-university-shuttle.png",
   },
   {
     id: "riverside-loft",
@@ -75,7 +75,7 @@ export const rooms: Room[] = [
     tags: ["furnished", "live-in-provider"],
     stayLength: "6-12",
     accessible: true,
-    image: "/images/search-rooms/room-riverside-loft.jpg",
+    image: "/images/search-rooms/room-riverside-loft.png",
   },
   {
     id: "harbor-view",
@@ -90,7 +90,7 @@ export const rooms: Room[] = [
     tags: ["furnished", "bills-included", "step-free", "near-transit"],
     stayLength: "12+",
     accessible: true,
-    image: "/images/search-rooms/room-harbor-view.jpg",
+    image: "/images/search-rooms/room-harbor-view.png",
   },
   {
     id: "quiet-street",
@@ -105,7 +105,7 @@ export const rooms: Room[] = [
     tags: ["live-in-provider"],
     stayLength: "1-3",
     accessible: false,
-    image: "/images/search-rooms/room-quiet-street.jpg",
+    image: "/images/search-rooms/room-quiet-street.png",
   },
   {
     id: "midtown-studio",
@@ -120,7 +120,7 @@ export const rooms: Room[] = [
     tags: ["furnished", "bills-included", "near-transit"],
     stayLength: "12+",
     accessible: false,
-    image: "/images/search-rooms/room-midtown-studio.jpg",
+    image: "/images/search-rooms/room-midtown-studio.png",
   },
   {
     id: "east-side-house",
@@ -135,7 +135,7 @@ export const rooms: Room[] = [
     tags: ["furnished"],
     stayLength: "1-3",
     accessible: false,
-    image: "/images/search-rooms/room-east-side-house.jpg",
+    image: "/images/search-rooms/room-east-side-house.png",
   },
   {
     id: "campus-north",
@@ -150,7 +150,7 @@ export const rooms: Room[] = [
     tags: ["furnished", "step-free", "near-transit"],
     stayLength: "3-6",
     accessible: true,
-    image: "/images/search-rooms/room-campus-north.jpg",
+    image: "/images/search-rooms/room-campus-north.png",
   },
 ];
 

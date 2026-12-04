@@ -5,11 +5,12 @@ import { motion } from "framer-motion";
 import { Container, Reveal, ImageFade, EvidenceBadge } from "@/components/ui";
 import { fadeUp, easeOut } from "@/lib/motion";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import { useCurrency } from "@/lib/currency/CurrencyProvider";
 
 const rooms = [
   {
     image: "/images/home/room-1.png",
-    price: "$780/mo",
+    priceUsd: 780,
     location: "Kreuzberg",
     availability: "avail. 1 Sep",
     badge: "Document verified",
@@ -17,7 +18,7 @@ const rooms = [
   },
   {
     image: "/images/home/room-2.png",
-    price: "$650/mo",
+    priceUsd: 650,
     location: "Neukölln",
     availability: "avail. now",
     badge: "Remote inspection",
@@ -25,7 +26,7 @@ const rooms = [
   },
   {
     image: "/images/home/room-3.png",
-    price: "$710/mo",
+    priceUsd: 710,
     location: "Prenzlauer Berg",
     availability: "avail. 15 Aug",
     badge: "Provider declared",
@@ -33,7 +34,7 @@ const rooms = [
   },
   {
     image: "/images/home/room-4.png",
-    price: "$690/mo",
+    priceUsd: 690,
     location: "Friedrichshain",
     availability: "avail. now",
     badge: "Physical inspection",
@@ -43,6 +44,7 @@ const rooms = [
 
 export function RoomsAvailableSection() {
   const { t } = useLanguage();
+  const { formatPrice } = useCurrency();
   return (
     <section className="bg-brand-cream py-16 sm:py-24">
       <Container>
@@ -69,7 +71,7 @@ export function RoomsAvailableSection() {
           </motion.div>
 
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {rooms.map(({ image, price, location, availability, badge, tone }) => (
+            {rooms.map(({ image, priceUsd, location, availability, badge, tone }) => (
               <motion.div
                 key={image}
                 variants={fadeUp}
@@ -87,7 +89,7 @@ export function RoomsAvailableSection() {
                   />
                 </div>
                 <div className="flex flex-col gap-2 p-5">
-                  <p className="font-heading text-lg font-semibold text-brand-navy">{price}</p>
+                  <p className="font-heading text-lg font-semibold text-brand-navy">{formatPrice(priceUsd, "/mo")}</p>
                   <p className="text-sm text-neutral-500">
                     {location} · {t(availability)}
                   </p>

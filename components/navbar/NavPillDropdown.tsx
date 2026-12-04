@@ -11,9 +11,17 @@ type NavPillDropdownProps = {
   onSelect?: (code: string) => void;
   /** When provided, the displayed selection is controlled externally (e.g. shared language state) instead of tracked locally. */
   value?: string;
+  direction?: "down" | "up";
 };
 
-export function NavPillDropdown({ storageKey, options, ariaLabel, onSelect, value }: NavPillDropdownProps) {
+export function NavPillDropdown({
+  storageKey,
+  options,
+  ariaLabel,
+  onSelect,
+  value,
+  direction = "down",
+}: NavPillDropdownProps) {
   const [internalSelected, setInternalSelected] = useState(options[0].code);
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -75,7 +83,9 @@ export function NavPillDropdown({ storageKey, options, ariaLabel, onSelect, valu
       {open && (
         <div
           role="listbox"
-          className="absolute right-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-xl border border-black/5 bg-white py-1 shadow-lg"
+          className={`absolute right-0 z-50 w-44 overflow-hidden rounded-xl border border-black/5 bg-white py-1 shadow-lg ${
+            direction === "up" ? "bottom-full mb-2" : "top-full mt-2"
+          }`}
         >
           {options.map((option) => (
             <button
