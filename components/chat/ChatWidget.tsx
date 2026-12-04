@@ -324,7 +324,7 @@ export function ChatWidget() {
   };
 
   return (
-    <div className="flex h-full min-h-[70vh] overflow-hidden rounded-2xl border" style={{ borderColor: "var(--color-header-border)", backgroundColor: "#fff" }}>
+    <div className="relative flex h-full min-h-[70vh] overflow-hidden rounded-2xl border" style={{ borderColor: "var(--color-header-border)", backgroundColor: "#fff" }}>
       {/* History panel */}
       <div
         className={`flex w-64 shrink-0 flex-col border-r bg-neutral-50 transition-all duration-200 ${historyOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"} md:w-72 md:block ${historyOpen ? "block absolute inset-y-0 left-0 z-30" : "hidden md:block"}`}

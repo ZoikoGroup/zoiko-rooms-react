@@ -18,7 +18,7 @@ interface HistoryPanelProps {
  * browsers/devices and is backed server-side.
  */
 export function HistoryPanel({ open, onClose }: HistoryPanelProps) {
-  const { history, openHistory, deleteHistory } = useChatContext();
+  const { history, openHistory, deleteHistory, t } = useChatContext();
 
   const sorted = useMemo(
     () => [...history].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
@@ -35,7 +35,7 @@ export function HistoryPanel({ open, onClose }: HistoryPanelProps) {
   return (
     <div className="animate-fade-up absolute inset-0 z-20 flex flex-col rounded-2xl" style={{ backgroundColor: "var(--color-chat-panel-bg)" }}>
       <div className="flex items-center justify-between border-b px-5 py-4" style={{ borderColor: "var(--color-header-border)" }}>
-        <p className="text-sm font-bold" style={{ color: "var(--color-gray-800)" }}>Conversations</p>
+        <p className="text-sm font-bold" style={{ color: "var(--color-gray-800)" }}>{t("Conversations")}</p>
         <button
           onClick={onClose}
           aria-label="Close history"
@@ -57,7 +57,7 @@ export function HistoryPanel({ open, onClose }: HistoryPanelProps) {
       <div className="flex-1 space-y-1 overflow-y-auto p-3">
         {sorted.length === 0 && (
           <p className="px-3 py-8 text-center text-sm" style={{ color: "var(--color-gray-400)" }}>
-            No past conversations yet.
+            {t("No past conversations yet.")}
           </p>
         )}
         {sorted.map((s) => (
