@@ -21,6 +21,9 @@ jobs:
             git fetch origin main
             git reset --hard origin/main
             npm install
-            npm run build
+            rm -rf .next-build
+            NEXT_DIST_DIR=.next-build npm run build
+            rm -rf .next
+            mv .next-build .next
             pm2 restart zoiko-rooms
             pm2 save
