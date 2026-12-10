@@ -43,7 +43,7 @@ function HeaderButton({
       aria-label={label}
       aria-expanded={expanded}
       title={label}
-      className="flex h-10 w-10 items-center justify-center rounded-xl border transition-colors hover:bg-[var(--color-hover-overlay)]"
+      className="flex h-9 w-9 items-center justify-center rounded-xl border transition-colors hover:bg-[var(--color-hover-overlay)] sm:h-10 sm:w-10"
       style={{
         color: "var(--color-gray-700)",
         borderColor: "var(--color-header-border)",
@@ -104,13 +104,13 @@ export function ChatShell() {
         }}
       >
         <header className="relative border-b" style={{ borderColor: "var(--color-header-border)" }}>
-          <div className="flex items-center justify-between gap-2 px-4 py-3">
-            <div className="flex min-w-0 items-center gap-3">
+          <div className="flex items-center justify-between gap-2 px-3 py-3 sm:px-4">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/zoikorooms-icon-png.png"
                 alt=""
-                className="h-12 w-12 shrink-0 rounded-2xl"
+                className="h-10 w-10 shrink-0 rounded-2xl sm:h-12 sm:w-12"
                 draggable={false}
               />
               <div className="min-w-0">
@@ -118,16 +118,16 @@ export function ChatShell() {
                 <img
                   src="/logo.png"
                   alt="Zoiko Rooms"
-                  className="h-6 w-auto max-w-[180px] object-contain object-left"
+                  className="h-6 w-auto max-w-full object-contain object-left sm:max-w-[180px]"
                   draggable={false}
                 />
                 <p className="truncate text-xs" style={{ color: "var(--color-gray-500)" }}>
-                  Your rental &amp; hosting helper
+                  {t("Your rental & hosting helper")}
                 </p>
                 <AssistantStatus />
               </div>
             </div>
-            <div className="flex shrink-0 items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
               <HeaderButton label="Conversation history" onClick={() => setHistoryOpen(true)}>
                 <History className="h-5 w-5" />
               </HeaderButton>

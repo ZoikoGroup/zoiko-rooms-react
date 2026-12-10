@@ -196,7 +196,7 @@ export function ChatPanel() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={voice.listening ? "Listening…" : "Ask me anything about rooms, listings, payments, or rules…"}
+            placeholder={voice.listening ? t("Listening…") : t("Ask me anything about rooms, listings, payments, or rules…")}
             aria-label="Message Ask Zoiko"
             rows={1}
             disabled={isLoading}
@@ -240,7 +240,7 @@ export function ChatPanel() {
           )}
         </form>
         <p className="mt-2.5 text-center text-[10px] leading-relaxed" style={{ color: "var(--color-gray-400)" }}>
-          Provides information and helps you use Zoiko Rooms. It does not make platform decisions.
+          {t("Provides information and helps you use Zoiko Rooms. It does not make platform decisions.")}
           <br />
           Zoiko Rooms is a trading name of Zoiko Realty Group.
         </p>

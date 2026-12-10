@@ -80,6 +80,8 @@ export function appendMessage(conversationId: string, ownerId: string, message: 
     conv.title = autoTitle(message.content);
   }
   conv.updatedAt = now();
+  // A conversation created empty is called "New chat" until the first question names it.
+  if (message.role === "user" && conv.title === "New chat") conv.title = autoTitle(message.content);
   return msg;
 }
 
