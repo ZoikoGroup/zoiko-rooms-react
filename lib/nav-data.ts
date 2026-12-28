@@ -419,14 +419,13 @@ export const navSections: NavSection[] = [
   },
 ];
 
-// Legal links have no destination pages yet — placeholder "#" until built.
 export const legalLinks: NavLink[] = [
-  { label: "Terms", href: "#" },
-  { label: "Privacy", href: "#" },
-  { label: "Cookies", href: "#" },
-  { label: "Fair Housing", href: "#" },
-  { label: "Regional Notices", href: "#" },
-  { label: "Your Privacy Choices", href: "#" },
+  { label: "Terms", href: "/legal/terms-of-use" },
+  { label: "Privacy", href: "/legal/privacy-notice" },
+  { label: "Cookies", href: "/legal/cookie-notice" },
+  { label: "Fair Housing", href: "/legal/fair-housing-anti-discrimination" },
+  { label: "Regional Notices", href: "/legal/regional-notice" },
+  { label: "Your Privacy Choices", href: "/legal/your-privacy-choices" },
 ];
 
 export type PillOption = {

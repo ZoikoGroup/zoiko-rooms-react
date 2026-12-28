@@ -84,9 +84,9 @@ export const footerColumns: FooterColumnData[] = [
     title: "Zoiko Rooms Pro",
     links: [
       { label: "Pro Overview", href: "/pro/overview" },
-      { label: "Portfolios & Teams", href: "#" },
+      { label: "Portfolios & Teams", href: "/pro/portfolio" },
       { label: "Integrations & APIs", href: "/pro/integration-api" },
-      { label: "Plans & Pricing", href: "#" },
+      { label: "Plans & Pricing", href: "/pro/overview" },
     ],
   },
   {

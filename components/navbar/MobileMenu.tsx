@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Menu, Search, X } from "lucide-react";
 import { languageOptions, currencyOptions } from "@/lib/nav-data";
@@ -105,14 +106,14 @@ export function MobileMenu() {
                             {section.columns
                               .flatMap((column) => column.items)
                               .map((item) => (
-                                <a
+                                <Link
                                   key={item.label}
-                                  href="#"
+                                  href={item.href}
                                   onClick={() => setIsOpen(false)}
                                   className="rounded-lg px-2 py-2 text-sm text-neutral-600 hover:bg-brand-navy/5"
                                 >
                                   {t(item.label)}
-                                </a>
+                                </Link>
                               ))}
                           </div>
                         </motion.div>
@@ -148,7 +149,7 @@ export function MobileMenu() {
             </div>
 
             <Button
-              href="#"
+              href="/login"
               variant="secondary"
               className="mt-4 w-full"
               onClick={() => setIsOpen(false)}
