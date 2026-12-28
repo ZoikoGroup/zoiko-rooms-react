@@ -197,6 +197,61 @@ describe("handleTurn room search", () => {
     expect(followUp.message.content).toContain("Bright room");
   });
 
+  it("searches another place named after the results, but not small talk", async () => {
+    Object.assign(platform, { apiUrl: "https://platform.test" });
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify(INTERNAL), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const history: TurnRequest["conversation_history"] = [
+      { role: "user", content: "london" },
+      { role: "assistant", content: formatRoomSearchReply({ ...INTERNAL, internal_matches: 0, internal_results: [] }, { city: "London" }) },
+    ];
+    const { gateway } = makeGateway('{"city":"Bromley","country":"United Kingdom"}');
+
+    for (const message of ["bromley", "what about Pune?"]) {
+      expect((await handleTurn(turn(message, history), gateway)).turn.intent_code).toBe("ROOM_SEARCH");
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect((await handleTurn(turn("thank you", history), gateway)).turn.intent_code).not.toBe("ROOM_SEARCH");
+  });
+
+  it("tries the other markets when the guessed country has no rooms", async () => {
+    Object.assign(platform, { apiUrl: "https://platform.test" });
+    const none = { ...INTERNAL, internal_matches: 0, internal_results: [] };
+    const fetchMock = vi.fn(async (_url: unknown, init?: RequestInit) =>
+      new Response(JSON.stringify(JSON.parse(String(init?.body)).country === "United States" ? EXTERNAL : none), { status: 200 })
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const { gateway } = makeGateway('{"city":"London","country":"United Kingdom"}');
+
+    const found = await handleTurn(turn("rooms in london"), gateway);
+    expect(found.message.content).toContain("These rooms are in **London, United States**");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    fetchMock.mockClear();
+    const namedCountry = await handleTurn(turn("rooms in London, UK"), gateway);
+    expect(namedCountry.message.content).toContain("No matching Zoiko Rooms listings");
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it("makes at most two calls when nothing is found", async () => {
+    Object.assign(platform, { apiUrl: "https://platform.test" });
+    const none = { ...INTERNAL, internal_matches: 0, internal_results: [] };
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify(none), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await handleTurn(turn("rooms in Pune"), makeGateway('{"city":"Pune","country":"India"}').gateway);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("hides external rooms above the budget and keeps unpriced ones", async () => {
+    Object.assign(platform, { apiUrl: "https://platform.test" });
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(EXTERNAL), { status: 200 })));
+    const { gateway } = makeGateway('{"city":"Austin","country":"United States","max_price":1200}');
+    const result = await handleTurn(turn("rooms in Austin under 1200"), gateway);
+    expect(result.message.content).toContain("USD 1,051");
+    expect(result.message.content).toContain("price not listed");
+    expect(result.message.content).not.toContain("1,650");
+  });
+
   it("answers that studios, shops and offices aren't covered, without searching", async () => {
     Object.assign(platform, { apiUrl: "https://platform.test" });
     const fetchMock = vi.fn(async () => new Response(JSON.stringify(EXTERNAL), { status: 200 }));

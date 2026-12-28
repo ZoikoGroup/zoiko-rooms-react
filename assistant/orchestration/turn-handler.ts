@@ -30,7 +30,7 @@ import {
   formatRoomSearchReply,
   isNotARoomRequest,
   notARoomReply,
-  searchRooms,
+  searchRoomsAcrossMarkets,
   ROOM_SEARCH_UNAVAILABLE,
 } from "../domains/room-search-adapter";
 
@@ -79,6 +79,24 @@ function greetingFor(locale?: string): string {
   return GREETINGS[(locale ?? "en").split("-")[0].toLowerCase()] ?? GREETINGS.en;
 }
 
+// Thanks on its own, with nothing else asked.
+const THANKS = /^(?:ok(?:ay)?[, ]+|great[, ]+)?(?:thanks?(?: you| u)?(?: (?:so|very) much)?|thanks a lot|cheers|ty)[\s!.]*$/i;
+
+const THANKS_REPLIES: Record<string, string> = {
+  en: "You're welcome! Is there anything else I can help you with?",
+  de: "Gern geschehen! Kann ich Ihnen sonst noch helfen?",
+  fr: "Avec plaisir ! Puis-je vous aider pour autre chose ?",
+  es: "¡De nada! ¿Puedo ayudarte en algo más?",
+  pt: "De nada! Posso ajudar em mais alguma coisa?",
+};
+
+function thanksReplyFor(locale?: string): string {
+  return THANKS_REPLIES[(locale ?? "en").split("-")[0].toLowerCase()] ?? THANKS_REPLIES.en;
+}
+
+// A compliance question about the visitor's own records rather than the rules.
+const OWN_COMPLIANCE = /\bmy\b|\b(?:am|are) (?:i|we)\b|\bstatus\b|\boutstanding\b/i;
+
 export async function handleTurn(
   request: TurnRequest,
   modelGateway: ModelGateway
@@ -107,6 +125,13 @@ export async function handleTurn(
     return turn;
   }
 
+  if (THANKS.test(request.user_message.trim())) {
+    const turn = buildAbstentionTurn(request, thanksReplyFor(request.locale));
+    turn.response_components.answer_type = "CLARIFICATION";
+    turn.message.content_type = "text";
+    return turn;
+  }
+
   const market = resolveMarket(request.market_code, request.locale);
   const principalRole = request.principal_role || "anonymous";
 
@@ -119,8 +144,8 @@ export async function handleTurn(
   });
 
   // A short reply ("Manchester", "UK") to the room search's own follow-up
-  // question continues that search instead of starting a new topic.
-  if (classification.confidence < 0.85 && isRoomSearchFollowUp(request.conversation_history)) {
+  // question, or another place after its results, continues that search.
+  if (classification.confidence < 0.85 && isRoomSearchFollowUp(request.user_message, request.conversation_history)) {
     classification = { intent: "ROOM_SEARCH", risk_tier: "LOW", agency_tier: "A0", confidence: 0.85, target_domain: "room_search" };
   }
 
@@ -277,8 +302,13 @@ export async function handleTurn(
       if (!isEnglandMarket(market.market_code)) {
         return buildAbstentionTurn(request, "Compliance guidance is currently only available for the England market. Compliance requirements vary by jurisdiction, and I can only provide guidance for England at this time.");
       }
+      // General questions ("what gas safety certificate is needed?") are answered
+      // from the knowledge base; only the visitor's own status needs sign-in.
       if (!request.principal_id || principalRole === "anonymous") {
-        return buildAbstentionTurn(request, "Please sign in to view your compliance status.");
+        if (OWN_COMPLIANCE.test(request.user_message)) {
+          return buildAbstentionTurn(request, "Please sign in to view your compliance status.");
+        }
+        break;
       }
       domainData = await getComplianceStatus(request.principal_id, market.market_code);
       break;
@@ -481,14 +511,22 @@ async function handleRoomSearch(
     };
     outcomeLabel = "needs_country";
   } else {
-    const outcome = await searchRooms({ ...params, city: params.city, country: params.country }, request.session_id);
+    const { outcome, country } = await searchRoomsAcrossMarkets(
+      { ...params, city: params.city, country: params.country },
+      request.session_id,
+      request.user_message
+    );
     if (!outcome.ok) {
       components = { answer_type: "ABSTENTION", content: ROOM_SEARCH_UNAVAILABLE[outcome.reason], citations: [] };
       outcomeLabel = outcome.reason;
     } else {
       components = {
         answer_type: "ACCOUNT_DATA",
-        content: formatRoomSearchReply(outcome.data, { city: params.city }),
+        content: formatRoomSearchReply(outcome.data, {
+          city: params.city,
+          askedCountry: params.country,
+          foundCountry: country,
+        }),
         citations: [
           {
             citation_id: `cit_rooms_${Date.now()}`,
@@ -574,9 +612,23 @@ function createMessage(
 
 const ROOM_SEARCH_QUESTIONS = [/^Which city or town would you like to rent in\?$/, /^Which country is .+ in\?$/];
 
-function isRoomSearchFollowUp(history: TurnRequest["conversation_history"]): boolean {
+// How a finished search's reply starts (see formatRoomSearchReply and ROOM_SEARCH_UNAVAILABLE).
+const ROOM_SEARCH_REPLY = /^(?:Here's what the search returned for|No matching Zoiko Rooms listings were found in|I couldn't reach Zoiko Rooms room search)/;
+
+// A trailing budget ("under 900", "below £1,200 a month"), set aside before BARE_PLACE.
+const TRAILING_BUDGET = /\s+(?:under|below|up to|max(?:imum)?|less than)\s+[£$€₹]?\s?\d[\d,]*k?(?:\s*(?:a month|per month|\/month|pcm))?(?=[?!.]*$)/i;
+
+// "Bromley", "what about Pune?", "and in Mumbai": up to four words, no digits.
+const BARE_PLACE = /^(?:(?:what|how) about |and |or |try )?(?:(?:in|near) )?\p{L}[\p{L}.'-]*(?: \p{L}[\p{L}.'-]*){0,3}[?!.]*$/iu;
+const SMALL_TALK = /^(?:thanks?|thank you|ok(?:ay)?|yes|no|sure|bye|goodbye|cool|great|nice|good|perfect)\b/i;
+
+function isRoomSearchFollowUp(message: string, history: TurnRequest["conversation_history"]): boolean {
   const last = history?.[history.length - 1];
-  return last?.role === "assistant" && ROOM_SEARCH_QUESTIONS.some((q) => q.test(last.content.trim()));
+  if (last?.role !== "assistant") return false;
+  const reply = last.content.trim();
+  if (ROOM_SEARCH_QUESTIONS.some((q) => q.test(reply))) return true;
+  const text = message.trim().replace(TRAILING_BUDGET, "");
+  return ROOM_SEARCH_REPLY.test(reply) && BARE_PLACE.test(text) && !SMALL_TALK.test(text);
 }
 
 function isGreeting(text: string): boolean {

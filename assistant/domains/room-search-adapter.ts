@@ -65,7 +65,8 @@ const EXTRACTION_PROMPT = [
   "You extract the details of a room-rental search from the user's latest message.",
   "Reply with ONLY one JSON object and nothing else:",
   '{"city": string|null, "country": string|null, "max_price": number|null, "room_type": string|null}',
-  "- city: the city or town the user wants to rent in, exactly as named, even if it exists in several countries.",
+  "- city: the city or town the user wants to rent in, as named, even if it exists in several countries.",
+  "  Correct an obvious misspelling (\"lodon\" -> \"London\"), but never swap one real place for another.",
   "  null only if they named no city at all (just a country or region).",
   "- country: that city's country in English. If the user did not say, assume the best-known city with that",
   "  name: Manchester -> \"United Kingdom\", Cambridge -> \"United Kingdom\", Austin -> \"United States\",",
@@ -166,6 +167,15 @@ export function visitorId(sessionId: string): string {
   return createHash("sha256").update(`zoiko-room-search:${sessionId}`).digest("hex").slice(0, 32);
 }
 
+/**
+ * The platform does not apply max_price to external rooms, so drop the ones
+ * advertised above it. A room with no listed price is kept.
+ */
+function withinBudget(data: RoomSearchResult, maxPrice: number | null): RoomSearchResult {
+  if (maxPrice === null) return data;
+  return { ...data, external_matches: data.external_matches.filter((card) => !card.rent_monthly || card.rent_monthly <= maxPrice) };
+}
+
 export async function searchRooms(
   params: RoomSearchParams & { city: string; country: string },
   sessionId: string,
@@ -196,10 +206,38 @@ export async function searchRooms(
     });
     if (res.status === 429) return { ok: false, reason: "rate_limited" };
     if (!res.ok) return { ok: false, reason: "unavailable" };
-    return { ok: true, data: (await res.json()) as RoomSearchResult };
+    return { ok: true, data: withinBudget((await res.json()) as RoomSearchResult, params.maxPrice) };
   } catch {
     return { ok: false, reason: "unavailable" };
   }
+}
+
+// Only one other market is tried, so a search makes at most two calls: the
+// platform allows a visitor 10 a minute.
+const FALLBACK_MARKETS = ["United States", "United Kingdom"];
+const NAMES_A_COUNTRY = /\b(?:uk|u\.k\.|united kingdom|england|scotland|wales|usa?|u\.s\.a?\.?|united states|america|australia|india|new zealand)(?![a-z])/i;
+
+const hasRooms = (data: RoomSearchResult) => data.internal_matches > 0 || data.external_matches.length > 0;
+
+/**
+ * searchRooms, then like the Find a Room page: if the guessed country has no
+ * rooms, try the US (or the UK when the guess was the US). A country the
+ * visitor named themselves is never swapped for another.
+ */
+export async function searchRoomsAcrossMarkets(
+  params: RoomSearchParams & { city: string; country: string },
+  sessionId: string,
+  message: string
+): Promise<{ outcome: RoomSearchOutcome; country: string }> {
+  const outcome = await searchRooms(params, sessionId);
+  const asked = { outcome, country: params.country };
+  // "us" is the pronoun far more often than the country, unless written "US".
+  const named = NAMES_A_COUNTRY.test(message.replace(/\bus\b/g, ""));
+  if (!outcome.ok || hasRooms(outcome.data) || named) return asked;
+
+  const country = FALLBACK_MARKETS.find((m) => m !== params.country)!;
+  const other = await searchRooms({ ...params, country }, sessionId);
+  return other.ok && hasRooms(other.data) ? { outcome: other, country } : asked;
 }
 
 function money(amount: number | null | undefined, currency: string | null | undefined): string | null {
@@ -243,8 +281,17 @@ export function externalPriceText(card: ExternalRoomCard): string {
 }
 
 /** Reply text built only from the platform's data (no model narration). */
-export function formatRoomSearchReply(result: RoomSearchResult, params: { city: string }): string {
+export function formatRoomSearchReply(
+  result: RoomSearchResult,
+  params: { city: string; askedCountry?: string; foundCountry?: string }
+): string {
   const lines: string[] = [`Here's what the search returned for **${cell(params.city)}**:`, ""];
+  if (params.foundCountry && params.askedCountry !== params.foundCountry) {
+    lines.push(
+      `I found nothing in ${params.city}, ${params.askedCountry}. These rooms are in **${params.city}, ${params.foundCountry}**.`,
+      ""
+    );
+  }
 
   if (result.internal_matches > 0 && result.internal_results.length > 0) {
     lines.push(result.disclosure_text, "", "**Zoiko Rooms listings:**", "");

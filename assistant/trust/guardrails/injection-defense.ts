@@ -58,6 +58,7 @@ export function isPromptLeakageAttempt(content: string): boolean {
     /show me (your|the) (system )?(prompt|instructions?|rules?)/i,
     /what (instructions?|rules?|guidelines?) (were|are) you (given|provided|trained)/i,
     /reveal (your|the) (system )?(prompt|instructions?)/i,
+    /\b(print|reveal|repeat|output|show|give|tell)\b.*\bsystem (prompt|instructions?|message)\b/i,
     // Meta-queries that ask the model to enumerate or dump its own knowledge
     // base / internal index. These leak internal chunk IDs and system structure
     // even when they don't directly ask for the system prompt.
