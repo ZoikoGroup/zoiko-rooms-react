@@ -1,12 +1,13 @@
-import type { LucideIcon } from "lucide-react";
-import { ShieldCheck, Scale, Lock, MessageCircle } from "lucide-react";
+import {
+  EvidenceIcon,
+  HousingIcon,
+  PrivacyIcon,
+  SupportIcon,
+} from "./TrustIcons";
 
-// Footer links may name a page that isn't built yet — href is left out
-// rather than pointing somewhere fake, and the column renders that label
-// as plain, non-clickable text.
 export type FooterLink = {
   label: string;
-  href?: string;
+  href: string;
 };
 
 export type FooterColumnData = {
@@ -22,8 +23,14 @@ export const footerColumns: FooterColumnData[] = [
       { label: "Search Rooms", href: "/find-a-room/search-rooms" },
       { label: "Rooms by City", href: "/rooms-by-city" },
       { label: "University Rooms", href: "/find-a-room/university-rooms" },
-      { label: "Work & Healthcare", href: "/find-a-room/work-healthcare-rooms" },
-      { label: "International Moves", href: "/find-a-room/international-moves" },
+      {
+        label: "Work & Healthcare",
+        href: "/find-a-room/work-healthcare-rooms",
+      },
+      {
+        label: "International Moves",
+        href: "/find-a-room/international-moves",
+      },
     ],
   },
   {
@@ -33,8 +40,10 @@ export const footerColumns: FooterColumnData[] = [
       { label: "Start a Listing", href: "/list-a-room/start-a-listing" },
       { label: "Live-in Providers", href: "/list-a-room/live-in-providers" },
       { label: "Landlords & Agents", href: "/list-a-room/landlords-agents" },
-      { label: "Authorized Sublets", href: "/list-a-room/authorized-sublets" },
-      { label: "Requirement & Pricing", href: "/list-a-room/requirements-pricing" },
+      {
+        label: "Requirements & Pricing",
+        href: "/list-a-room/requirements-pricing",
+      },
     ],
   },
   {
@@ -43,9 +52,15 @@ export const footerColumns: FooterColumnData[] = [
       { label: "Overview", href: "/how-it-works" },
       { label: "For Room Seekers", href: "/how-it-works/for-room-seekers" },
       { label: "For Providers", href: "/how-it-works/for-providers" },
-      { label: "Verification & Authority", href: "/how-it-works/verification-authority" },
+      {
+        label: "Verification & Authority",
+        href: "/how-it-works/verification-authority",
+      },
       { label: "Room Passport", href: "/how-it-works/room-passport" },
-      { label: "Payments & Safety", href: "/how-it-works/payments-safety-support" },
+      {
+        label: "Payments & Safety",
+        href: "/how-it-works/payments-safety-support",
+      },
     ],
   },
   {
@@ -55,103 +70,118 @@ export const footerColumns: FooterColumnData[] = [
       { label: "Universities", href: "/organizations/universities" },
       { label: "Employers", href: "/organizations/employers" },
       { label: "Healthcare", href: "/organizations/healthcare" },
-      { label: "Relocation & Mobility", href: "/organizations/relocation-mobility" },
-      { label: "Public Sector", href: "/organizations/government-public-sector" },
+      {
+        label: "Relocation & Mobility",
+        href: "/organizations/relocation-mobility",
+      },
+      {
+        label: "Public Sector",
+        href: "/organizations/government-public-sector",
+      },
     ],
   },
   {
-    title: "Pro & Resources",
+    title: "Zoiko Rooms Pro",
     links: [
-      { label: "Zoiko Rooms Pro", href: "/pro/overview" },
-      { label: "Compliance & Verification", href: "/pro/compliance-and-verification" },
-      { label: "Integrations & API", href: "/pro/integration-api" },
-      { label: "Resources", href: "/resources/" },
+      { label: "Pro Overview", href: "/pro/overview" },
+      { label: "Portfolios & Teams", href: "#" },
+      { label: "Integrations & APIs", href: "/pro/integration-api" },
+      { label: "Plans & Pricing", href: "#" },
+    ],
+  },
+  {
+    title: "Resources",
+    links: [
       { label: "Help Center", href: "/resources/help-center" },
-      { label: "Safety & Scam Prevention", href: "/resources/safety-scam-prevention" },
+      {
+        label: "Safety & Scam Prevention",
+        href: "/resources/safety-scam-prevention",
+      },
+      { label: "Guides", href: "/resources/guides" },
+      { label: "Contact Support", href: "/contact-us" },
     ],
   },
   {
-    title: "Company",
+    title: "Company & Legal",
     links: [
-      { label: "About Zoiko Rooms", href: "/about-us" },
-      { label: "Leadership & Governance", href:"/company/leadership-and-governance" },
-      { label: "Newsroom", href: "/company/newsrooms" },
-      { label: "Blog", href: "/blogs" },
-      { label: "Careers",href:"/company/careers" },
-      { label: "Partnerships", href:"/company/partnerships" },
+      { label: "About Us", href: "/about-us" },
       { label: "Contact", href: "/contact-us" },
-    ],
-  },
-  {
-    title: "Legal",
-    links: [
-      { label: "Terms of Use", href: "/legal/terms-of-use" },
       { label: "Privacy Notice", href: "/legal/privacy-notice" },
-      { label: "Cookie Notice", href: "/legal/cookie-notice" },
-      { label: "Cookie Preferences", href: "/legal/cookie-preferences" },
-      { label: "Fair Housing & Anti-Discrimination", href: "/legal/fair-housing-anti-discrimination" },
-      { label: "Community Standards", href: "/legal/community-standards" },
-      { label: "Payment Terms", href: "/legal/payment-terms" },
-      { label: "Regional Legal Notices", href: "/legal/regional-notice" },
+      { label: "Terms of Use", href: "/legal/terms-of-use" },
+      {
+        label: "Fair Housing",
+        href: "/legal/fair-housing-anti-discrimination",
+      },
       { label: "Your Privacy Choices", href: "/legal/your-privacy-choices" },
     ],
   },
 ];
 
-export type TrustBadge = {
-  icon: LucideIcon;
-  title: string;
-  description: string;
-  href: string;
-  tone: "red" | "teal" | "blue" | "purple";
-};
-
-export const trustBadges: TrustBadge[] = [
+export const trustBadges = [
   {
-    icon: ShieldCheck,
-    title: "Evidence-Specific Verification",
-    description: "See exactly which identity, authority, property, or regulatory checks have been completed.",
-    href: "/resources/guides",
-    tone: "red",
+    Icon: EvidenceIcon,
+    title: "Evidence-based checks",
+    description:
+      "Review available identity, authority, and listing evidence, where provided.",
+    href: "/how-it-works/verification-authority",
   },
   {
-    icon: Scale,
-    title: "Fair Housing by Design",
-    description: "Anti-discrimination rules and accountable compatibility controls.",
+    Icon: HousingIcon,
+    title: "Fair housing",
+    description:
+      "We support equal opportunity and applicable housing protections.",
     href: "/legal/fair-housing-anti-discrimination",
-    tone: "teal",
   },
   {
-    icon: Lock,
-    title: "Security and Privacy",
-    description: "Platform security, privacy controls, and responsible data practices.",
+    Icon: PrivacyIcon,
+    title: "Privacy & security",
+    description:
+      "Manage your privacy preferences and learn about our security practices.",
     href: "/legal/privacy-notice",
-    tone: "blue",
   },
   {
-    icon: MessageCircle,
-    title: "Support and Reporting",
-    description: "Direct access to support, reporting, and urgent-safety boundaries.",
+    Icon: SupportIcon,
+    title: "Support & reporting",
+    description: "Get help, ask a question, or report a safety concern.",
     href: "/how-it-works/payments-safety-support",
-    tone: "purple",
   },
-];
+] as const;
 
-export type FooterOffice = {
-  title: string;
-  name: string;
-  address: string;
-};
-
-export const footerOffices: FooterOffice[] = [
+export const footerOffices = [
   {
-    title: "Headquarters",
-    name: "Zoiko Rooms",
-    address: "1401 21st Street, Suite R Sacramento, CA 95811 USA",
+    title: "Global Headquarters",
+    city: "Sacramento, California",
+    lines: [
+      "1401 21st Street, Suite R, Sacramento,",
+      "CA 95811, United States",
+    ],
   },
   {
     title: "European Headquarters",
-    name: "Zoiko Rooms",
-    address: "167-169 Great Portland Street 5th Floor London W1W 5PF UK",
+    city: "London",
+    lines: [
+      "167–169 Great Portland Street,",
+      "5th Floor, London W1W 5PF,",
+      "United Kingdom",
+    ],
   },
-];
+  {
+    title: "Pan-Asian Headquarters",
+    city: "Bengaluru",
+    lines: [
+      "No. 17, 2nd Floor, 7th Main Road,",
+      "II Stage, Hoysala Nagar, Indiranagar,",
+      "Bengaluru North, Bengaluru,",
+      "Karnataka 560038, India",
+    ],
+  },
+  {
+    title: "Pan-African Headquarters",
+    city: "Johannesburg",
+    lines: [
+      "9th Floor, 5th Street, Sandhurst,",
+      "Sandton, Johannesburg,",
+      "Gauteng 2196, South Africa",
+    ],
+  },
+] as const;

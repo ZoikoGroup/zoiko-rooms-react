@@ -1,32 +1,29 @@
 "use client";
 
-import Link from "next/link";
 import type { FooterColumnData } from "./footer-data";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
-export function FooterColumn({ title, links }: FooterColumnData) {
+export default function FooterColumn({ title, links }: FooterColumnData) {
   const { t } = useLanguage();
 
   return (
-    <div className="flex flex-col gap-4">
-      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-white">{t(title)}</p>
-      <div className="flex flex-col gap-3">
-        {links.map((link) =>
-          link.href ? (
-            <Link
-              key={link.label}
+    <div className="relative xl:before:absolute xl:before:inset-y-0 xl:before:-left-[19px] xl:before:w-px xl:before:bg-white/[0.11] xl:first:before:hidden">
+      <p className="text-[13px] font-bold uppercase leading-4 text-white">
+        {t(title)}
+      </p>
+      <span className="mt-2.5 block h-[3px] w-11 bg-[#D80B0B]" />
+      <ul className="mt-3">
+        {links.map((link) => (
+          <li key={link.label} className="leading-7">
+            <a
               href={link.href}
-              className="text-xs tracking-tighter text-white transition-colors hover:text-[#D98C5F] sm:text-sm 2xl:whitespace-nowrap 2xl:text-[15px]"
+              className="text-sm text-[#CBD3E1] underline underline-offset-2 transition-colors hover:text-white xl:whitespace-nowrap"
             >
               {t(link.label)}
-            </Link>
-          ) : (
-            <span key={link.label} className="text-xs tracking-tighter text-white/40 sm:text-sm 2xl:whitespace-nowrap 2xl:text-[15px]">
-              {t(link.label)}
-            </span>
-          ),
-        )}
-      </div>
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
