@@ -89,7 +89,7 @@ const defaults: AssistantConfig = {
   platform: {
     apiUrl: (process.env.PLATFORM_API_URL || "").replace(/\/+$/, ""),
     searchServiceToken: process.env.PLATFORM_SEARCH_SERVICE_TOKEN || "",
-    timeoutMs: parseInt(process.env.PLATFORM_SEARCH_TIMEOUT_MS || "20000", 10),
+    timeoutMs: parseInt(process.env.PLATFORM_SEARCH_TIMEOUT_MS || "40000", 10),
   },
 };
 

@@ -586,6 +586,15 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       created_at: new Date().toISOString(),
     };
 
+    // Untrusted, client-held conversation context. The server re-caps this too;
+    // we keep ~3 exchanges (6 turns) of non-system history to bound payload size.
+    // Taken before the new message is committed: the server expects history to
+    // end with the assistant's last reply, and gets `content` separately.
+    const history = messagesRef.current
+      .filter((m) => m.role !== "system")
+      .slice(-6)
+      .map((m) => ({ role: m.role, content: m.content }));
+
     commitMessages((prev) => [...prev, userMessage]);
     setIsLoading(true);
     setError(null);
@@ -604,13 +613,6 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     try {
       const sessionId = getOrCreateSessionId();
       activeSessionRef.current = sessionId;
-
-      // Untrusted, client-held conversation context. The server re-caps this too;
-      // we keep ~3 exchanges (6 turns) of non-system history to bound payload size.
-      const history = messagesRef.current
-        .filter((m) => m.role !== "system")
-        .slice(-6)
-        .map((m) => ({ role: m.role, content: m.content }));
 
       const res = await fetch(url, {
         method: "POST",
