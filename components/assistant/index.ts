@@ -10,5 +10,5 @@ export { ContactCard } from "./ContactCard";
 export { Citation } from "./Citation";
 export { MenuDropdown } from "./MenuDropdown";
 export { HistoryPanel } from "./HistoryPanel";
-export { useVoiceInput } from "./use-voice-input";
-export { speakText, stopTts, onTtsState, ttsAvailable } from "./tts";
+export { VoiceButton } from "./VoiceButton";
+export { speak, stopSpeaking, spokenText, useCanSpeak, useSpeakingId } from "./speech";

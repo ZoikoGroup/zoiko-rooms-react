@@ -1,14 +1,16 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Send, Mic, Square, AlertTriangle, Sparkles } from "lucide-react";
+import { Send, Square, AlertTriangle, Sparkles } from "lucide-react";
 import { useChatContext } from "./ChatProvider";
 import { AnswerCard } from "./AnswerCard";
 import { ContactCard } from "./ContactCard";
 import { SystemMessage } from "./SystemMessage";
 import { AssistantAvatar } from "./AssistantAvatar";
 import { AssistantHome } from "./AssistantHome";
-import { useVoiceInput } from "./use-voice-input";
+import { VoiceButton } from "./VoiceButton";
+import { MAX_MESSAGE_LENGTH } from "./voice-limits";
+import { primeSpeech, speak, stopSpeaking, useReadAloud } from "./speech";
 
 function TypingDots() {
   return (
@@ -20,56 +22,39 @@ function TypingDots() {
   );
 }
 
-export function ChatPanel() {
-  const { messages, isLoading, error, sendMessage, contact, stopGenerating, t, displayText, translating, translateFailed } = useChatContext();
+export function ChatPanel({ voiceActive = true }: { voiceActive?: boolean }) {
+  const { messages, isLoading, error, sendMessage, contact, stopGenerating, t, displayText, translating, translateFailed, language } = useChatContext();
   const [input, setInput] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const voice = useVoiceInput();
-  const [voiceNotice, setVoiceNotice] = useState<string | null>(null);
+  const readAloud = useReadAloud();
+  /** A question asked by voice is answered aloud. */
+  const dictated = useRef(false);
+  const answerAloud = useRef(false);
+  /** When the question now waiting for an answer was sent. */
+  const askedAt = useRef<number | null>(null);
 
-  // When voice recognition finalizes, send the spoken text immediately so the
-  // user doesn't have to stop the mic / press send. The mic turns off by itself.
+  // Read a newly arrived answer aloud: after a spoken question, or when "Read answers aloud" is on.
   useEffect(() => {
-    if (voice.committed) {
-      sendMessage(voice.committed);
-      voice.clearCommitted();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [voice.committed]);
+    const last = messages[messages.length - 1];
+    if (askedAt.current === null || last?.role !== "assistant" || Date.parse(last.created_at) < askedAt.current) return;
+    askedAt.current = null;
+    const wanted = readAloud || answerAloud.current;
+    answerAloud.current = false;
+    if (wanted) speak(last.id, displayText(last), language);
+  }, [messages, readAloud, displayText, language]);
 
-  // Surface validation/permission/error states as visible, non-silent feedback.
-  useEffect(() => {
-    switch (voice.status) {
-      case "denied":
-        setVoiceNotice(
-          "Microphone access is blocked. Enable the mic in your browser (lock icon by the address bar) and try again."
-        );
-        break;
-      case "no-speech":
-        setVoiceNotice("No speech detected — please try speaking again or type your message.");
-        break;
-      case "error":
-        setVoiceNotice("Speech recognition ran into a problem. You can still type your message.");
-        break;
-      default:
-        setVoiceNotice(null);
-    }
-  }, [voice.status]);
+  // Nothing keeps talking once the chat is closed.
+  useEffect(() => () => stopSpeaking(), []);
 
-  // Quick questions are written in English: remember that, and show them in the chosen language.
-  const askQuickQuestion = (question: string) => sendMessage(question, { lang: "EN", display: t(question) });
-
-  const toggleMic = () => {
-    setVoiceNotice(null);
-    if (voice.listening) {
-      voice.stop();
-    } else {
-      voice.start();
-    }
+  const ask = (text: string, source?: Parameters<typeof sendMessage>[1]) => {
+    askedAt.current = Date.now();
+    sendMessage(text, source);
   };
 
-  const micSupported = voice.supported;
+  // Quick questions are written in English: remember that, and show them in the chosen language.
+  const askQuickQuestion = (question: string) => ask(question, { lang: "EN", display: t(question) });
+
   // The home screen stays until the visitor sends their first message (a
   // cleared chat only holds the system welcome, so it shows the home again).
   const showHome = !isLoading && !messages.some((m) => m.role === "user");
@@ -84,7 +69,13 @@ export function ChatPanel() {
   const handleSend = () => {
     const trimmed = input.trim();
     if (!trimmed || isLoading) return;
-    sendMessage(trimmed);
+    answerAloud.current = dictated.current;
+    dictated.current = false;
+    if (answerAloud.current) {
+      stopSpeaking();
+      primeSpeech();
+    }
+    ask(trimmed);
     setInput("");
   };
 
@@ -160,22 +151,6 @@ export function ChatPanel() {
       </div>
 
       <footer className="border-t p-4" style={{ borderColor: "var(--color-header-border)" }}>
-        {voiceNotice && (
-          <div className="mb-2 rounded-xl px-3 py-2 text-xs" role="alert" style={{ backgroundColor: "var(--color-error-bg)", color: "var(--color-error-text)" }}>
-            {voiceNotice}
-          </div>
-        )}
-        {voice.listening && (
-          <div className="mb-2 flex items-center gap-2 rounded-xl px-3 py-2 text-xs" style={{ backgroundColor: "var(--color-welcome-bg)", color: "var(--color-welcome-text)" }}>
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-red-500" />
-            </span>
-            <span className="truncate">
-              {voice.liveTranscript ? `Listening… "${voice.liveTranscript}"` : "Listening… speak now — it will send automatically."}
-            </span>
-          </div>
-        )}
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -196,28 +171,30 @@ export function ChatPanel() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={voice.listening ? t("Listening…") : t("Ask me anything about rooms, listings, payments, or rules…")}
+            placeholder={t("Ask me anything about rooms, listings, payments, or rules…")}
+            maxLength={MAX_MESSAGE_LENGTH}
             aria-label="Message Ask Zoiko"
             rows={1}
             disabled={isLoading}
             className="max-h-32 min-w-0 flex-1 resize-none bg-transparent px-1 py-2.5 text-sm outline-none disabled:opacity-60"
             style={{ color: "var(--color-assistant-bubble-text)" }}
           />
-          {micSupported && (
-            <button
-              type="button"
-              onClick={toggleMic}
-              disabled={isLoading}
-              aria-label={voice.listening ? "Stop listening" : "Start voice input"}
-              title={voice.listening ? "Stop listening" : "Voice input"}
-              className={`mb-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-50 ${
-                voice.listening ? "animate-pulse bg-brand-red text-white" : "hover:bg-[var(--color-hover-overlay)]"
-              }`}
-              style={{ color: voice.listening ? undefined : "var(--color-gray-600)" }}
-            >
-              <Mic className="h-[18px] w-[18px]" />
-            </button>
-          )}
+          <VoiceButton
+            active={voiceActive}
+            disabled={isLoading}
+            draft={input}
+            language={language}
+            t={t}
+            onDraft={(text) => {
+              dictated.current = true;
+              setInput(text);
+              // Keep the newest words in view as a long message grows.
+              requestAnimationFrame(() => {
+                const box = inputRef.current;
+                if (box) box.scrollTop = box.scrollHeight;
+              });
+            }}
+          />
           {isLoading ? (
             <button
               type="button"
@@ -241,6 +218,8 @@ export function ChatPanel() {
         </form>
         <p className="mt-2.5 text-center text-[10px] leading-relaxed" style={{ color: "var(--color-gray-400)" }}>
           {t("Provides information and helps you use Zoiko Rooms. It does not make platform decisions.")}
+          <br />
+          {t("Voice input may be processed by your browser’s speech service or ours; we don’t keep audio.")}
           <br />
           Zoiko Rooms is a trading name of Zoiko Realty Group.
         </p>

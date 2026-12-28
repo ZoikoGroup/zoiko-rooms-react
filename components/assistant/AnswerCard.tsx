@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { ExternalLink, ChevronDown, ChevronUp, Volume2, VolumeX } from "lucide-react";
+import { ExternalLink, ChevronDown, ChevronUp, Volume2, Square } from "lucide-react";
 import type { ChatMessage } from "./ChatProvider";
 import { Citation } from "./Citation";
 import { AssistantAvatar } from "./AssistantAvatar";
 import { MessageMarkdown } from "./MessageMarkdown";
 import { useChatContext, freshMessageIds } from "./ChatProvider";
-import { onTtsState, isSpeakingId, speakText, stopTts, ttsAvailable } from "./tts";
+import { speak, stopSpeaking, useCanSpeak, useSpeakingId } from "./speech";
 
 interface AnswerCardProps {
   message: ChatMessage;
@@ -66,22 +66,17 @@ function useReveal(messageId: string, content: string, onTick: () => void) {
 }
 
 export function AnswerCard({ message, onSuggestionClick }: AnswerCardProps) {
-  const { t } = useChatContext();
+  const { t, language } = useChatContext();
   const [showSources, setShowSources] = useState(false);
-  const [speakingThis, setSpeakingThis] = useState(() => isSpeakingId(message.id));
-  const canSpeak = ttsAvailable();
+  const speakingThis = useSpeakingId() === message.id;
+  const canSpeak = useCanSpeak();
   const rootRef = useRef<HTMLDivElement>(null);
   const { text, done } = useReveal(message.id, message.content, () => followBottom(rootRef.current));
-  useEffect(() => {
-    const unsubscribe = onTtsState(() => setSpeakingThis(isSpeakingId(message.id)));
-    return unsubscribe;
-  }, [message.id]);
-
   const toggleSpeak = () => {
     if (speakingThis) {
-      stopTts();
+      stopSpeaking();
     } else {
-      speakText(message.content, message.id);
+      speak(message.id, message.content, language);
     }
   };
 
@@ -159,16 +154,15 @@ export function AnswerCard({ message, onSuggestionClick }: AnswerCardProps) {
       {canSpeak && message.content.trim() && (
         <div className="ml-9 mt-1 flex">
           <button
+            type="button"
             onClick={toggleSpeak}
-            aria-label={speakingThis ? "Stop reading" : "Read aloud"}
-            title={speakingThis ? "Stop reading" : "Read aloud"}
-            className={`flex h-6 w-6 items-center justify-center rounded-full transition-colors ${
-              speakingThis
-                ? "text-brand-red"
-                : "text-slate-300 hover:bg-slate-100 hover:text-slate-500 dark:text-slate-600 dark:hover:bg-white/10 dark:hover:text-slate-300"
+            className={`inline-flex min-h-7 items-center gap-1 rounded-md px-2 text-xs transition-colors hover:bg-[var(--color-hover-overlay)] ${
+              speakingThis ? "text-brand-red" : ""
             }`}
+            style={{ color: speakingThis ? undefined : "var(--color-gray-500)" }}
           >
-            {speakingThis ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+            {speakingThis ? <Square aria-hidden="true" className="h-3 w-3 fill-current" /> : <Volume2 aria-hidden="true" className="h-3.5 w-3.5" />}
+            {speakingThis ? t("Stop reading") : t("Listen")}
           </button>
         </div>
       )}
