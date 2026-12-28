@@ -1,49 +1,29 @@
 "use client";
 
-import { Search } from "lucide-react";
-import { Button } from "@/components/ui";
+import { CirclePlus, Search } from "lucide-react";
 import { useSearchModal } from "@/components/search";
-import { currencyOptions, languageOptions } from "@/lib/nav-data";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
-import { useCurrency } from "@/lib/currency/CurrencyProvider";
-import { NavPillDropdown } from "./NavPillDropdown";
 
-export function NavActions() {
+export default function NavActions() {
   const { open } = useSearchModal();
-  const { language, setLanguage, t } = useLanguage();
-  const { currency, setCurrency } = useCurrency();
+  const { t } = useLanguage();
 
   return (
-    <div className="flex shrink-0 items-center gap-2">
+    <div className="flex shrink-0 items-center gap-3">
       <button
         type="button"
         onClick={open}
         aria-label="Open search"
-        className="flex h-10 w-10 items-center justify-center rounded-full border border-black/10 text-brand-navy transition-colors hover:bg-brand-navy/5"
+        className="flex h-11 w-11 items-center justify-center rounded-full border border-[#D5DCE8] text-[#071D3A] hover:bg-[#F5F7FB]"
       >
         <Search className="h-5 w-5" />
       </button>
-
-      <Button href="https://app.zoikorooms.com/account/login" variant="secondary" size="sm" className="hidden sm:inline-flex">
-        {t("Sign in")}
-      </Button>
-
-      <div className="hidden items-center gap-1 xl:flex">
-        <NavPillDropdown
-          storageKey="zoiko-language"
-          ariaLabel="Select language"
-          options={languageOptions}
-          value={language}
-          onSelect={setLanguage}
-        />
-        <NavPillDropdown
-          storageKey="zoiko-currency"
-          ariaLabel="Select currency"
-          options={currencyOptions}
-          value={currency}
-          onSelect={setCurrency}
-        />
-      </div>
+      <a
+        href="https://app.zoikorooms.com/account/login"
+        className="hidden h-11 items-center gap-2.5 whitespace-nowrap rounded-lg bg-[#D80B0B] px-5 text-sm font-semibold text-white hover:bg-[#B90909] sm:flex"
+      >
+        <CirclePlus className="h-[18px] w-[18px]" /> {t("List Your Room")}
+      </a>
     </div>
   );
 }

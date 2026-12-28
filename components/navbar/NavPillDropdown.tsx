@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check } from "lucide-react";
 import type { PillOption } from "@/lib/nav-data";
+import { Banknote, Check, ChevronDown, type LucideIcon } from "lucide-react";
 
 type NavPillDropdownProps = {
   storageKey: string;
@@ -12,6 +12,9 @@ type NavPillDropdownProps = {
   /** When provided, the displayed selection is controlled externally (e.g. shared language state) instead of tracked locally. */
   value?: string;
   direction?: "down" | "up";
+  tone?: "light" | "dark";
+  icon?: LucideIcon;
+  hideIcon?: boolean;
 };
 
 export function NavPillDropdown({
@@ -20,6 +23,9 @@ export function NavPillDropdown({
   ariaLabel,
   onSelect,
   value,
+  tone = "light",
+  icon: Icon,
+  hideIcon = false,
   direction = "down",
 }: NavPillDropdownProps) {
   const [internalSelected, setInternalSelected] = useState(options[0].code);
@@ -27,18 +33,18 @@ export function NavPillDropdown({
   const rootRef = useRef<HTMLDivElement>(null);
   const selected = value ?? internalSelected;
 
- useEffect(() => {
-  if (value !== undefined) return;
-  const stored = window.localStorage.getItem(storageKey);
-  if (stored && options.some((option) => option.code === stored)) {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time sync from localStorage on mount, not a render loop
-    setInternalSelected(stored);
-    onSelect?.(stored);
-  } else {
-    onSelect?.(options[0].code);
-  }
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on mount, to apply the stored (or default) choice's side effect
-}, []);
+  useEffect(() => {
+    if (value !== undefined) return;
+    const stored = window.localStorage.getItem(storageKey);
+    if (stored && options.some((option) => option.code === stored)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time sync from localStorage on mount, not a render loop
+      setInternalSelected(stored);
+      onSelect?.(stored);
+    } else {
+      onSelect?.(options[0].code);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on mount, to apply the stored (or default) choice's side effect
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -74,10 +80,16 @@ export function NavPillDropdown({
         aria-label={ariaLabel}
         aria-haspopup="listbox"
         aria-expanded={open}
-        onClick={() => setOpen((value) => !value)}
-        className="rounded-full border border-black/10 px-2.5 py-1 text-xs font-medium text-neutral-600 transition-colors hover:bg-brand-navy/5"
+        onClick={() => setOpen((current) => !current)}
+        className={
+          tone === "dark"
+            ? "flex items-center gap-1.5 whitespace-nowrap text-[13px] font-medium text-white hover:text-white/80"
+            : "rounded-full border border-black/10 px-2.5 py-1 text-xs font-medium text-neutral-600 hover:bg-brand-navy/5"
+        }
       >
-        {selected}
+        {hideIcon ? <Banknote className="h-4 w-4" /> : Icon && <Icon className="h-4 w-4" />}
+        <span className={selected.length <= 3 ? "uppercase" : ""}>{selected}</span>
+        {tone === "dark" && <ChevronDown className="h-3.5 w-3.5" />}
       </button>
 
       {open && (
@@ -97,7 +109,9 @@ export function NavPillDropdown({
               className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm text-brand-navy transition-colors hover:bg-brand-navy/5"
             >
               {option.label}
-              {option.code === selected && <Check className="h-3.5 w-3.5 text-brand-red" />}
+              {option.code === selected && (
+                <Check className="h-3.5 w-3.5 text-brand-red" />
+              )}
             </button>
           ))}
         </div>
