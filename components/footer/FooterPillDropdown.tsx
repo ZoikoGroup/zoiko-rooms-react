@@ -1,23 +1,26 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, type LucideIcon } from "lucide-react";
 import type { PillOption } from "@/lib/nav-data";
 
 type FooterPillDropdownProps = {
   storageKey: string;
   options: PillOption[];
   ariaLabel: string;
+  icon: LucideIcon;
+  className?: string;
   showCode?: boolean;
   onSelect?: (code: string) => void;
-  /** When provided, the displayed selection is controlled externally (e.g. shared language state) instead of tracked locally. */
   value?: string;
 };
 
-export function FooterPillDropdown({
+export default function FooterPillDropdown({
   storageKey,
   options,
   ariaLabel,
+  icon: Icon,
+  className = "",
   showCode = false,
   onSelect,
   value,
@@ -31,13 +34,13 @@ export function FooterPillDropdown({
     if (value !== undefined) return;
     const stored = window.localStorage.getItem(storageKey);
     if (stored && options.some((option) => option.code === stored)) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time sync from localStorage on mount, not a render loop
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time sync from localStorage
       setInternalSelected(stored);
       onSelect?.(stored);
     } else {
       onSelect?.(options[0].code);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on mount, to apply the stored (or default) choice's side effect
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on mount
   }, []);
 
   useEffect(() => {
@@ -67,26 +70,32 @@ export function FooterPillDropdown({
     onSelect?.(code);
   }
 
-  const current = options.find((option) => option.code === selected) ?? options[0];
+  const current =
+    options.find((option) => option.code === selected) ?? options[0];
 
   return (
-    <div ref={rootRef} className="relative">
+    <div ref={rootRef} className={`relative ${className}`}>
       <button
         type="button"
         aria-label={ariaLabel}
         aria-haspopup="listbox"
         aria-expanded={open}
-        onClick={() => setOpen((value) => !value)}
-        className="flex h-10 items-center gap-1.5 rounded-lg bg-white/[0.08] px-3 text-xs font-medium text-white/80 transition-colors hover:bg-white/[0.14]"
+        onClick={() => setOpen((previous) => !previous)}
+        className="flex h-11 w-full items-center justify-between gap-2.5 px-[15px] text-sm font-medium text-white transition-colors hover:bg-white/[0.08]"
       >
-        {showCode ? current.code : current.label}
-        <ChevronDown className={`h-3 w-3 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+        <span className="flex items-center gap-2.5 whitespace-nowrap">
+          <Icon className="h-[17px] w-[17px]" strokeWidth={1.8} />
+          {showCode ? current.code : current.label}
+        </span>
+        <ChevronDown
+          className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`}
+        />
       </button>
 
       {open && (
         <div
           role="listbox"
-          className="absolute right-0 top-full z-50 mt-2 w-48 overflow-hidden rounded-xl border border-white/10 bg-[#1B2438] py-1 shadow-lg"
+          className="absolute bottom-auto left-0 top-full z-50 mt-2 w-48 rounded-xl border border-white/10 bg-[#0B2547] py-1 shadow-lg sm:left-auto sm:right-0"
         >
           {options.map((option) => (
             <button
@@ -95,10 +104,12 @@ export function FooterPillDropdown({
               role="option"
               aria-selected={option.code === selected}
               onClick={() => handleSelect(option.code)}
-              className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm text-white/80 transition-colors hover:bg-white/10"
+              className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm text-white/80 hover:bg-white/10"
             >
               {option.label}
-              {option.code === selected && <Check className="h-3.5 w-3.5 text-brand-red" />}
+              {option.code === selected && (
+                <Check className="h-3.5 w-3.5 text-[#D80B0B]" />
+              )}
             </button>
           ))}
         </div>

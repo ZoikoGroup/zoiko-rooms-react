@@ -5,7 +5,8 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Menu, Search, X } from "lucide-react";
-import { navSections, languageOptions, currencyOptions } from "@/lib/nav-data";
+import { languageOptions, currencyOptions } from "@/lib/nav-data";
+import { menuSections } from "@/lib/nav-menu";
 import { Button } from "@/components/ui";
 import { useSearchModal } from "@/components/search";
 import { useLockBodyScroll } from "@/lib/hooks/useLockBodyScroll";
@@ -23,10 +24,10 @@ export function MobileMenu() {
   const { currency, setCurrency } = useCurrency();
   useLockBodyScroll(isOpen);
 
-useEffect(() => {
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time mount flag to gate the createPortal call, not a render loop
-  setMounted(true);
-}, []);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time mount flag to gate the createPortal call, not a render loop
+    setMounted(true);
+  }, []);
 
   const menu = (
     <AnimatePresence>
@@ -48,7 +49,9 @@ useEffect(() => {
             className="fixed inset-y-0 right-0 z-50 flex w-full max-w-sm flex-col overflow-y-auto bg-brand-cream p-6"
           >
             <div className="flex items-center justify-between">
-              <span className="font-heading text-xl text-brand-navy">{t("Menu")}</span>
+              <span className="font-heading text-xl text-brand-navy">
+                {t("Menu")}
+              </span>
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
@@ -71,13 +74,15 @@ useEffect(() => {
             </button>
 
             <div className="mt-6 flex flex-col divide-y divide-brand-navy/10">
-              {navSections.map((section) => {
+              {menuSections.map((section) => {
                 const isSectionOpen = openKey === section.key;
                 return (
                   <div key={section.key} className="py-2">
                     <button
                       type="button"
-                      onClick={() => setOpenKey(isSectionOpen ? null : section.key)}
+                      onClick={() =>
+                        setOpenKey(isSectionOpen ? null : section.key)
+                      }
                       aria-expanded={isSectionOpen}
                       className="flex w-full items-center justify-between py-2 text-left text-base font-medium text-brand-navy"
                     >
@@ -98,16 +103,18 @@ useEffect(() => {
                           className="overflow-hidden"
                         >
                           <div className="flex flex-col gap-1 pb-2 pl-2">
-                            {section.columns.flatMap((column) => column.items).map((item) => (
-                              <Link
-                                key={item.label}
-                                href={item.href}
-                                onClick={() => setIsOpen(false)}
-                                className="rounded-lg px-2 py-2 text-sm text-neutral-600 hover:bg-brand-navy/5"
-                              >
-                                {t(item.label)}
-                              </Link>
-                            ))}
+                            {section.columns
+                              .flatMap((column) => column.items)
+                              .map((item) => (
+                                <Link
+                                  key={item.label}
+                                  href={item.href}
+                                  onClick={() => setIsOpen(false)}
+                                  className="rounded-lg px-2 py-2 text-sm text-neutral-600 hover:bg-brand-navy/5"
+                                >
+                                  {t(item.label)}
+                                </Link>
+                              ))}
                           </div>
                         </motion.div>
                       )}
@@ -142,7 +149,7 @@ useEffect(() => {
             </div>
 
             <Button
-              href="https://app.zoikorooms.com/account/login"
+              href="/login"
               variant="secondary"
               className="mt-4 w-full"
               onClick={() => setIsOpen(false)}

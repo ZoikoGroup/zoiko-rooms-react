@@ -1,33 +1,30 @@
 "use client";
 
-import Link from "next/link";
-import { trustBadges, type TrustBadge } from "./footer-data";
+import { trustBadges } from "./footer-data";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
-const toneClasses: Record<TrustBadge["tone"], string> = {
-  red: "bg-red-500/10 text-red-400",
-  teal: "bg-teal-500/10 text-teal-300",
-  blue: "bg-blue-500/10 text-blue-300",
-  purple: "bg-purple-500/10 text-purple-300",
-};
-
-export function FooterTrustBadges() {
+export default function FooterTrustBadges() {
   const { t } = useLanguage();
 
   return (
-    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-      {trustBadges.map(({ icon: Icon, title, description, href, tone }) => (
-        <div key={title} className="flex items-start gap-3">
-          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${toneClasses[tone]}`}>
-            <Icon className="h-4 w-4" />
+    <div className="grid grid-cols-1 gap-6 border-t border-white/[0.13] py-[23px] sm:grid-cols-2 xl:grid-cols-[333fr_310fr_310fr_287fr] xl:gap-0">
+      {trustBadges.map(({ Icon, title, description, href }) => (
+        <div
+          key={title}
+          className="relative flex min-h-[86px] items-start gap-[15px] xl:pr-6 xl:before:absolute xl:before:inset-y-0 xl:before:-left-[23px] xl:before:w-px xl:before:bg-white/[0.11] xl:first:before:hidden"
+        >
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#122F5E]">
+            <Icon className="h-8 w-8" />
           </span>
-          <div className="flex flex-col gap-1">
-            <p className="text-sm font-semibold text-white">{t(title)}</p>
-            <p className="text-[12px] leading-relaxed text-white/60">
-              {t(description)}{" "}
-              <Link href={href} className="font-medium text-[#D98C5F] underline-offset-2 hover:text-white hover:underline">
-                {t("Learn more")}
-              </Link>
+          <div className="pt-0.5">
+            <a
+              href={href}
+              className="block text-base font-semibold leading-5 text-white underline underline-offset-4"
+            >
+              {t(title)}
+            </a>
+            <p className="mt-1.5 max-w-[215px] text-[13px] leading-5 text-[#CBD3E1]">
+              {t(description)}
             </p>
           </div>
         </div>
