@@ -26,12 +26,12 @@ class FakeRecognition {
   }
 }
 
-function Box() {
+function Box({ onSpoken = () => {} }: { onSpoken?: (text: string) => void }) {
   const [draft, setDraft] = useState("");
   return (
     <>
       <input aria-label="box" value={draft} onChange={(e) => setDraft(e.target.value)} />
-      <VoiceButton active disabled={false} draft={draft} language="EN" t={(s) => s} onDraft={setDraft} />
+      <VoiceButton active disabled={false} draft={draft} language="EN" t={(s) => s} onDraft={setDraft} onSpoken={onSpoken} />
     </>
   );
 }
@@ -42,14 +42,27 @@ afterEach(() => {
 });
 
 describe("Voice input", () => {
-  it("writes the words into the box for checking, without sending", () => {
+  it("sends the words once the visitor stops speaking", () => {
     vi.stubGlobal("SpeechRecognition", FakeRecognition);
-    render(<Box />);
+    const sent = vi.fn();
+    render(<Box onSpoken={sent} />);
     fireEvent.click(screen.getByRole("button", { name: "Start voice input" }));
     act(() => FakeRecognition.last.onresult?.({ results: [[{ transcript: "rooms in london" }]] }));
     expect((screen.getByLabelText("box") as HTMLInputElement).value).toBe("rooms in london");
-    fireEvent.click(screen.getByRole("button", { name: "Stop recording" }));
-    expect(screen.getByRole("status").textContent).toBe("Check the text, then send it.");
+    expect(sent).not.toHaveBeenCalled();
+    act(() => FakeRecognition.last.onend?.()); // the browser ends it after a pause
+    expect(sent).toHaveBeenCalledExactlyOnceWith("rooms in london");
+  });
+
+  it("does not send when the visitor types over the words", () => {
+    vi.stubGlobal("SpeechRecognition", FakeRecognition);
+    const sent = vi.fn();
+    render(<Box onSpoken={sent} />);
+    fireEvent.click(screen.getByRole("button", { name: "Start voice input" }));
+    act(() => FakeRecognition.last.onresult?.({ results: [[{ transcript: "rooms in london" }]] }));
+    fireEvent.change(screen.getByLabelText("box"), { target: { value: "rooms in leeds" } });
+    act(() => FakeRecognition.last.onend?.());
+    expect(sent).not.toHaveBeenCalled();
   });
 
   it("says when the microphone is blocked", () => {

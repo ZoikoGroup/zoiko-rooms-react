@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { LoaderCircle, Mic, Square } from "lucide-react";
 import { AUDIO_TYPES, MAX_MESSAGE_LENGTH, MAX_RECORDING_SECONDS } from "./voice-limits";
-import { SPEECH_LOCALES, stopSpeaking, type SpeechLanguage } from "./speech";
+import { primeSpeech, SPEECH_LOCALES, stopSpeaking, type SpeechLanguage } from "./speech";
 
 /** The browser's own speech recognition, which writes words as they are spoken. Not in every browser. */
 interface Recognition {
@@ -30,7 +30,6 @@ const NO_MICROPHONE = "No working microphone was found. Please type instead.";
 const NOT_HEARD = "I didn’t catch that. Please try again or type.";
 const UNAVAILABLE = "Voice input isn’t available right now. Please type instead.";
 const TOO_SHORT = "That was too short. Press the microphone, speak, then press stop.";
-const CHECK_HINT = "Check the text, then send it.";
 const never = () => () => {};
 
 interface Props {
@@ -44,15 +43,18 @@ interface Props {
   t: (text: string) => string;
   /** Replaces what is in the message box. */
   onDraft: (value: string) => void;
+  /** The visitor has finished speaking: send this. */
+  onSpoken: (value: string) => void;
 }
 
 /**
- * Turns speech into text for the visitor to check before sending. Where the browser can recognise
- * speech, words appear while they are spoken. Elsewhere a short recording is transcribed after stop.
+ * Turns speech into a message and sends it, with no send button to press. Where the browser can
+ * recognise speech, words appear while they are spoken and a pause ends the message. Elsewhere a
+ * short recording is transcribed and sent after stop.
  */
-export function VoiceButton({ active, disabled, draft, language, t, onDraft }: Props) {
+export function VoiceButton({ active, disabled, draft, language, t, onDraft, onSpoken }: Props) {
   const supported = useSyncExternalStore(never, canDictate, () => false);
-  const [state, setState] = useState<"idle" | "starting" | "recording" | "working">("idle");
+  const [state, setState] = useState<"idle" | "starting" | "listening" | "recording" | "working">("idle");
   const [notice, setNotice] = useState("");
   const recorder = useRef<MediaRecorder | null>(null);
   const discard = useRef(false);
@@ -62,9 +64,9 @@ export function VoiceButton({ active, disabled, draft, language, t, onDraft }: P
   const liveFailed = useRef(false);
   const wanted = useRef(active);
   // The box may have been edited while the recording was being processed.
-  const latest = useRef({ draft, onDraft });
+  const latest = useRef({ draft, onDraft, onSpoken });
   useEffect(() => {
-    latest.current = { draft, onDraft };
+    latest.current = { draft, onDraft, onSpoken };
     wanted.current = active;
   });
 
@@ -99,6 +101,7 @@ export function VoiceButton({ active, disabled, draft, language, t, onDraft }: P
   function start() {
     setNotice("");
     stopSpeaking();
+    primeSpeech(); // while this is still a click, so the answer may be spoken later
     const Type = recognitionType();
     if (Type && !(liveFailed.current && canRecord())) dictate(new Type());
     else void record();
@@ -117,7 +120,7 @@ export function VoiceButton({ active, disabled, draft, language, t, onDraft }: P
     // The visitor's own accent when it matches the assistant's language.
     const locale = SPEECH_LOCALES[language];
     recognition.lang = navigator.language.startsWith(locale.slice(0, 2)) ? navigator.language : locale;
-    recognition.continuous = true;
+    recognition.continuous = false; // a pause ends the message
     recognition.interimResults = true;
     recognition.onresult = (event) => {
       if (live.current !== recognition || latest.current.draft !== written.current) return;
@@ -138,8 +141,10 @@ export function VoiceButton({ active, disabled, draft, language, t, onDraft }: P
       live.current = null;
       setState("idle");
       if (failure === "aborted") return;
-      if (heard) setNotice(CHECK_HINT);
-      else if (failure === "not-allowed") setNotice(BLOCKED);
+      if (heard) {
+        // Not if the chat was closed, or the box was changed by hand meanwhile.
+        if (wanted.current && latest.current.draft === written.current) latest.current.onSpoken(written.current);
+      } else if (failure === "not-allowed") setNotice(BLOCKED);
       else if (failure === "audio-capture") setNotice(NO_MICROPHONE);
       else if (failure && failure !== "no-speech") {
         // The browser's speech service can't be reached here, so record instead.
@@ -157,7 +162,7 @@ export function VoiceButton({ active, disabled, draft, language, t, onDraft }: P
       return;
     }
     live.current = recognition;
-    setState("recording");
+    setState("listening");
   }
 
   async function record() {
@@ -203,8 +208,13 @@ export function VoiceButton({ active, disabled, draft, language, t, onDraft }: P
         if (!response.ok) throw new Error("transcription failed");
         const { text } = (await response.json()) as { text: string };
         if (discard.current) return;
-        if (text) latest.current.onDraft(joined(latest.current.draft.trim(), text));
-        setNotice(text ? CHECK_HINT : NOT_HEARD);
+        if (!text) {
+          setNotice(NOT_HEARD);
+          return;
+        }
+        const message = joined(latest.current.draft.trim(), text);
+        latest.current.onDraft(message);
+        latest.current.onSpoken(message);
       } catch {
         setNotice(UNAVAILABLE);
       } finally {
@@ -217,20 +227,19 @@ export function VoiceButton({ active, disabled, draft, language, t, onDraft }: P
     setState("recording");
   }
 
-  // Once the box has been sent or cleared there is nothing left to check.
-  if (notice === CHECK_HINT && !draft) setNotice("");
-
   if (!supported) return null;
-  const recording = state === "recording";
+  const recording = state === "listening" || state === "recording";
   const busy = state === "starting" || state === "working";
-  const status = recording
-    ? "Listening… press stop when you’re done."
+  const status = state === "listening"
+    ? "Listening… your message sends when you pause."
+    : state === "recording"
+      ? "Listening… press stop when you’re done."
     : state === "working"
       ? "Turning speech into text…"
       : notice;
 
   return (
-    <div className="relative mb-0.5 shrink-0">
+    <div className="mb-0.5 shrink-0">
       <button
         type="button"
         disabled={busy || (disabled && !recording)}
@@ -250,7 +259,7 @@ export function VoiceButton({ active, disabled, draft, language, t, onDraft }: P
           <Mic aria-hidden="true" className="h-[18px] w-[18px]" />
         )}
       </button>
-      {/* Always present, so screen readers hear each change. */}
+      {/* Always present, so screen readers hear each change. It sits above the whole message box, never over the words. */}
       <p
         role="status"
         className={`absolute bottom-full right-0 z-10 mb-2 w-60 rounded-lg border px-2 py-1 text-xs leading-4 shadow-md ${status ? "" : "sr-only"}`}

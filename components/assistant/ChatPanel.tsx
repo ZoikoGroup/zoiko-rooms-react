@@ -44,6 +44,15 @@ export function ChatPanel({ voiceActive = true }: { voiceActive?: boolean }) {
     if (wanted) speak(last.id, displayText(last), language);
   }, [messages, readAloud, displayText, language]);
 
+  // The box grows with the message (up to its maximum), so spoken words stay in view.
+  useEffect(() => {
+    const box = inputRef.current;
+    if (!box) return;
+    box.style.height = "auto";
+    if (input) box.style.height = `${box.scrollHeight}px`;
+    box.scrollTop = box.scrollHeight;
+  }, [input]);
+
   // Nothing keeps talking once the chat is closed.
   useEffect(() => () => stopSpeaking(), []);
 
@@ -66,10 +75,10 @@ export function ChatPanel({ voiceActive = true }: { voiceActive?: boolean }) {
     if (list) list.scrollTop = list.scrollHeight;
   }, [messages, isLoading]);
 
-  const handleSend = () => {
-    const trimmed = input.trim();
+  const handleSend = (text = input, byVoice = dictated.current) => {
+    const trimmed = text.trim();
     if (!trimmed || isLoading) return;
-    answerAloud.current = dictated.current;
+    answerAloud.current = byVoice;
     dictated.current = false;
     if (answerAloud.current) {
       stopSpeaking();
@@ -156,7 +165,7 @@ export function ChatPanel({ voiceActive = true }: { voiceActive?: boolean }) {
             e.preventDefault();
             handleSend();
           }}
-          className="flex items-end gap-1.5 rounded-[1.75rem] border py-1.5 pl-2 pr-1.5 transition-shadow focus-within:shadow-[0_0_0_1px_var(--color-focus-ring)]"
+          className="relative flex items-end gap-1.5 rounded-[1.75rem] border py-1.5 pl-2 pr-1.5 transition-shadow focus-within:shadow-[0_0_0_1px_var(--color-focus-ring)]"
           style={{ borderColor: "var(--color-home-question-border)", backgroundColor: "var(--color-composer-bg)" }}
         >
           <span
@@ -176,7 +185,7 @@ export function ChatPanel({ voiceActive = true }: { voiceActive?: boolean }) {
             aria-label="Message Ask Zoiko"
             rows={1}
             disabled={isLoading}
-            className="max-h-32 min-w-0 flex-1 resize-none bg-transparent px-1 py-2.5 text-sm outline-none disabled:opacity-60"
+            className="max-h-32 min-w-0 flex-1 resize-none bg-transparent px-1 py-2.5 text-sm outline-none placeholder:overflow-hidden placeholder:text-ellipsis placeholder:whitespace-nowrap disabled:opacity-60"
             style={{ color: "var(--color-assistant-bubble-text)" }}
           />
           <VoiceButton
@@ -185,14 +194,10 @@ export function ChatPanel({ voiceActive = true }: { voiceActive?: boolean }) {
             draft={input}
             language={language}
             t={t}
+            onSpoken={(text) => handleSend(text, true)}
             onDraft={(text) => {
               dictated.current = true;
               setInput(text);
-              // Keep the newest words in view as a long message grows.
-              requestAnimationFrame(() => {
-                const box = inputRef.current;
-                if (box) box.scrollTop = box.scrollHeight;
-              });
             }}
           />
           {isLoading ? (
