@@ -168,7 +168,7 @@ export function ChatShell() {
         </header>
 
         <div className="relative flex min-h-0 flex-1 flex-col">
-          <ChatPanel />
+          <ChatPanel voiceActive={!historyOpen} />
           {/* Mic / speaker overlays render inside this positioned box */}
           <HistoryPanel open={historyOpen} onClose={() => setHistoryOpen(false)} />
         </div>

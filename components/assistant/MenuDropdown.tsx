@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useCallback } from "react";
-import { Sun, Moon, Plus, Trash2, Mail } from "lucide-react";
+import { Sun, Moon, Plus, Trash2, Mail, Volume2 } from "lucide-react";
 import { useChatContext } from "./ChatProvider";
+import { setReadAloud, useCanSpeak, useReadAloud } from "./speech";
 
 interface MenuDropdownProps {
   isOpen: boolean;
@@ -12,6 +13,8 @@ interface MenuDropdownProps {
 
 export function MenuDropdown({ isOpen, onClose, triggerRef }: MenuDropdownProps) {
   const { resolvedTheme, newConversation, clearChat, setTheme, openContact, t } = useChatContext();
+  const speechAvailable = useCanSpeak();
+  const readAloud = useReadAloud();
   const dropdownRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
@@ -166,6 +169,26 @@ export function MenuDropdown({ isOpen, onClose, triggerRef }: MenuDropdownProps)
           )}
           <span>{resolvedTheme === "dark" ? t("Light mode") : t("Dark mode")}</span>
         </button>
+
+        {speechAvailable && (
+          <button
+            type="button"
+            onClick={() => {
+              setReadAloud(!readAloud);
+              onClose();
+              triggerRef.current?.focus();
+            }}
+            className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-left transition-colors"
+            style={{ color: "var(--color-menu-item-text)" }}
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--color-menu-item-hover)")}
+            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
+            role="menuitemcheckbox"
+            aria-checked={readAloud}
+          >
+            <Volume2 className="h-4 w-4 flex-shrink-0" style={{ color: "var(--color-brand-navy)" }} />
+            <span>{t(readAloud ? "Read answers aloud: on" : "Read answers aloud: off")}</span>
+          </button>
+        )}
 
       </div>
     </div>
